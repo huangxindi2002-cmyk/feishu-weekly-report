@@ -125,7 +125,28 @@ python scripts/send_feishu.py --url "https://example.com" --title "测试卡片"
 改人名或列位置：编辑 `scripts/fetch_sheet.py` 里的 `PERSON_COLUMNS`；若同时涉及评论归属，
 还要同步 `scripts/fetch_comments.py` 里的 `COL_PERSON`。
 
-## 五、关于 DeepSeek 调用与成本
+## 五、周报与月报的差异
+
+两者走**各自独立**的数据模型、风格指南和渲染器，定位不同，不是同一份报告的长短版：
+
+| | 周报 | 月报 |
+|---|---|---|
+| 视角 | 这一周发生了什么（切片） | 这一个月怎么走过来的（弧线） |
+| 专属板块 | 人格标签、行为分类条形图、评论区、最常时段 | 按天情绪曲线、坚持与消失 |
+| 共有板块 | 关键词云、本期之最（维度由模型自拟）、名场面 3 条、叙事、收尾 | 同左 |
+| 叙事结构 | 3 段：干了什么 → 情绪与想法 → 建议与回应 | 2-4 段：月初 → 中途位移 → 月末 |
+
+防重复的核心约定：**数据板块只给数字，原文只在名场面出现，叙事只做串联与洞察**。
+行为分类不再附原文片段，就是为了避免和名场面看两遍同样的内容。
+
+改动入口：
+
+- 文案风格 → `STYLE_GUIDE_WEEKLY` / `STYLE_GUIDE_MONTHLY`（通用底线在 `_COMMON_RULES`）
+- 板块增减 → `PersonReport` / `MonthlyPersonReport` 模型 + 对应渲染函数
+  （`_render_person_section` / `_render_monthly_section`）
+- 配色 → `THEMES`
+
+## 六、关于 DeepSeek 调用与成本
 
 - 默认模型 `deepseek-v4-pro`，通过 OpenAI 兼容接口调用。
 - 默认关闭 thinking（`DEEPSEEK_THINKING=disabled`），主要是为了让 JSON 结构化输出更稳定。

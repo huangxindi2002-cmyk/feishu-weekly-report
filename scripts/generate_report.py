@@ -58,47 +58,188 @@ THEMES = [
 
 class Highlight(BaseModel):
     quote: str = Field(description="直接引用原文里的金句/名场面")
+    comment: str = Field(
+        default="",
+        description="这条记录下朋友的真实评论回应，格式「某某：……」；没有评论就留空字符串",
+    )
     note: str = Field(description="一句带调侃又温暖的点评")
 
 
 class ActivityStat(BaseModel):
     category: str = Field(description="行为分类：吃饭/工作/社交/娱乐/休息/其他 之一")
     count: int = Field(description="本期归入该类的记录条数")
-    examples: List[str] = Field(description="0-3 个该类的代表性原文片段")
+
+
+class Superlative(BaseModel):
+    label: str = Field(
+        description="自拟的「之最」维度名，4-12 字。要具体、有梗、贴着本期真实记录来，"
+                    "不要套用固定模板，每期都应该不一样"
+    )
+    value: str = Field(description="对应的答案：可以是数字、时间点、一件事或一句原话")
+    note: str = Field(default="", description="可选，一句补充或调侃")
+
+
+class PersonaBadge(BaseModel):
+    title: str = Field(description="高记忆点的人格称号，4-12 字，像年度歌单人格那样可被转发")
+    explain: str = Field(description="一句话解释这个称号是从哪些记录里长出来的")
+
+
+class CommentExchange(BaseModel):
+    dialogue: str = Field(
+        description="一段评论对话的原文，格式「某某：…… / 某某：……」，不要改写别人的原话"
+    )
+    note: str = Field(description="针对这段对话的一句点评：好笑在哪、戳在哪、或暴露了什么默契")
+
+
+class CommentZone(BaseModel):
+    headline: str = Field(description="给本周评论区定调的一句话标题，6-16 字")
+    exchanges: List[CommentExchange] = Field(
+        description="0-3 段最有意思的评论对话，每段都要配一句点评；没有互动就给空数组"
+    )
+    note: str = Field(
+        description="1-2 句总结你们俩这周在评论区的相处方式："
+                    "是互相补刀、隔空心疼、还是你记我的事我记你的事"
+    )
 
 
 class PersonReport(BaseModel):
+    """周报：一周切片，轻快、名场面驱动。"""
+
     name: str
-    chapter_title: str = Field(description="给 ta 这一期起的个性化章节标题，6-14 字")
+    persona_badge: PersonaBadge = Field(description="本周人格标签")
+    chapter_title: str = Field(description="给 ta 这一周起的个性化章节标题，6-14 字")
     tagline: str = Field(description="一句话副标题/年度关键词式的概括")
     keywords: List[str] = Field(description="6-10 个关键词，用于关键词云")
     most_active_time: str = Field(description="最常出现的时段，并用一句话解读")
-    activity_stats: List[ActivityStat] = Field(description="按行为分类的统计，按 count 从多到少")
-    highlights: List[Highlight] = Field(description="3-5 个高亮时刻")
-    narrative: List[str] = Field(description="2-4 段叙事，有洞察、有温度、带点调侃")
+    activity_stats: List[ActivityStat] = Field(description="按行为分类的条数统计，按 count 从多到少")
+    superlatives: List[Superlative] = Field(description="3-5 条「本周之最」，维度自拟")
+    highlights: List[Highlight] = Field(description="恰好 3 个高亮时刻")
+    comment_zone: CommentZone = Field(description="本周评论区互动总结")
+    narrative: List[str] = Field(description="恰好 3 段叙事：做了什么 / 情绪与想法 / 建议与回应")
+    closing: str = Field(description="一句温暖的收尾寄语")
+
+
+class DayPoint(BaseModel):
+    date: str = Field(description="日期，保持原文写法，如「10月26日」")
+    mood: int = Field(description="这一天的情绪分，1 到 5 的整数，5 最高")
+    label: str = Field(description="这一天的一句话概括，不超过 14 字")
+
+
+class HabitItem(BaseModel):
+    name: str = Field(description="这件事的名字，2-8 字")
+    detail: str = Field(description="一句话说明：出现了多少次、横跨哪些时间、后来怎样了")
+
+
+class MonthlyPersonReport(BaseModel):
+    """月报：整月弧线，看曲线、看坚持与消失。"""
+
+    name: str
+    chapter_title: str = Field(description="给 ta 这个月起的个性化章节标题，6-14 字")
+    tagline: str = Field(description="一句话副标题，概括整月基调")
+    keywords: List[str] = Field(description="6-10 个代表整月的关键词，用于关键词云")
+    daily_curve: List[DayPoint] = Field(
+        description="按天的情绪曲线，覆盖本月所有有记录的日期，按日期先后排序"
+    )
+    superlatives: List[Superlative] = Field(description="3-5 条「本月之最」，维度自拟")
+    kept_habits: List[HabitItem] = Field(description="0-4 件跨周坚持下来的事")
+    faded_habits: List[HabitItem] = Field(description="0-4 件月初还在、后来悄悄消失的事")
+    highlights: List[Highlight] = Field(description="恰好 3 个能代表整月弧线的高亮时刻")
+    narrative: List[str] = Field(description="2-4 段叙事，着眼整月的变化与走向")
     closing: str = Field(description="一句温暖的收尾寄语")
 
 
 SENTENCE_ENDINGS = "。！？!?…」』】）》）”\"'"
 
 
-STYLE_GUIDE = """你是一个擅长写「有温度的个人生活记录总结」的助手。
-用户会给你某个人在一段时间内的生活流水账（按日期+时段记录的零碎文字），
-请为指定的某个人生成一份有趣、有洞察、带点调侃又温暖的总结，
-风格参考「微信读书年度报告」：用数据说话、提炼关键词、高亮金句、做行为分类。
+_COMMON_RULES = """通用底线：
+- 语气像一个懂 ta 的好朋友：温暖、俏皮、偶尔吐槽，但不刻薄、不油腻、不说教。
+- **全程用第二人称「你」来写**，像当面说给 ta 听，不要用「她/他」或直呼名字来叙述。
+- 只基于提供的真实记录，绝不编造没发生的事；记录稀少时就如实写「这阵子话不多」，依然写得可爱。
+- 全部使用简体中文。
+- 明细里带「💬 评论互动」的行，是其他人在这条记录下的真实评论对话（已标明每句是谁说的），
+  这是最好的「名场面」素材，但引用时不要改写别人的原话。
+- 不要在不同板块重复同一段内容：数据板块只给数字，金句板块才引用原文，叙事板块只做串联与洞察。
+- 所有成句的字段（note / explain / detail / narrative / closing 等）都要写成完整句子，
+  并以句号、问号或感叹号收尾；不要写半句话，也不要省略句末标点。"""
 
-写作要求：
-1. 语气：像一个懂 ta 的好朋友，温暖、俏皮、偶尔吐槽，但不刻薄、不油腻。第二人称「你」来写。
-2. 关键词（keywords）：从流水账里提炼 6-10 个真正高频或有代表性的词/短语，可用于词云。
-3. 金句（highlights）：必须 **直接引用原文**，挑最好笑/最戳/最典型的，note 给一句点评。
-4. 行为分类（activity_stats）：把记录归入「吃饭/工作/社交/娱乐/休息/其他」，统计条数，给代表性原文片段；按条数从多到少排序；没有的分类不要硬凑。
-5. 最常时段（most_active_time）：看哪个时段记录最多，并解读 ta 的作息/状态。
-6. 叙事（narrative）：2-4 段，串起这一期的故事线与小情绪，可以引用与同伴的互动。
-   明细里带「💬 评论互动」的行，是其他人在这条记录下的真实评论对话（已标明每句谁说的），
-   是绝佳的「名场面」和叙事素材，可适当引用，体现三人之间的互动与关系。
-7. 收尾（closing）：一句温暖的寄语。
-8. 只基于提供的真实记录，不要编造没发生的事；记录稀少时就如实写「这周话不多」之类，依然写得可爱。
-9. 全部使用简体中文。"""
+
+STYLE_GUIDE_WEEKLY = f"""你是一个擅长写「有温度的个人生活记录总结」的助手。
+用户会给你某个人在一周内的生活流水账（按日期+时段记录的零碎文字），
+请为指定的某个人生成一份有趣、有洞察、带点调侃又温暖的周报，
+风格参考「微信读书年度报告」：用数据说话、提炼关键词、高亮金句。
+
+周报的定位是「一周切片」：轻快、具体、名场面驱动，让人读完会心一笑。
+
+各板块怎么写：
+1. 人格标签（persona_badge）：给 ta 本周起一个高记忆点的称号，像年度歌单人格那样可被转发，
+   例如「深夜充电型选手」「会议室里的厌世诗人」。explain 用一句话说明它从哪些记录里长出来的。
+   称号要贴着本周的真实特征，不要写放之四海皆准的空话。
+2. 关键词（keywords）：提炼 6-10 个真正高频或有代表性的词/短语，用于词云。
+3. 行为分类（activity_stats）：把记录归入「吃饭/工作/社交/娱乐/休息/其他」并统计条数，
+   按条数从多到少，没有的分类不要硬凑。**这里只给分类名和数字，不要附原文片段**——
+   原文留给金句板块，避免读者看两遍同样的内容。
+4. 最常时段（most_active_time）：看哪个时段记录最多，并解读 ta 的作息/状态。
+5. 本周之最（superlatives）：3-5 条，**维度完全由你自拟**，要贴着本周真实记录发散，
+   比如「最费钱的一次冲动」「拖得最久的一件事」「最想删掉的一条记录」。
+   每期的维度都应该不一样，不要套固定模板，也不要凑数。
+6. 名场面（highlights）：**恰好 3 条**，必须直接引用原文，挑最好笑/最戳/最典型的。
+   如果这条记录下面有朋友的评论，把评论原文填进 comment 字段（格式「某某：……」），没有就留空。
+   note 给一句带调侃又温暖的点评。
+7. 评论区（comment_zone）：这是本周两人之间互动的总结。记住**这份报告只有两个人**，
+   所以不要写「谁是捧场王」「谁最活跃」这类需要多人比较才成立的排名式结论。
+   headline 给本周评论区定个调；
+   exchanges 挑 0-3 段最有意思的对话，dialogue 放原文，note 针对这段对话点评一句
+   （好笑在哪、戳在哪、或者暴露了你们之间什么样的默契）；
+   note 用 1-2 句总结你们俩这周的相处方式——是互相补刀、隔空心疼、
+   还是「你记我的事、我记你的事」这种并肩感。
+   注意：这里写的是「两个人之间的关系」，不要只是把名场面里的评论再抄一遍。
+8. 叙事（narrative）：**恰好 3 段**，依次承担三个任务：
+   第 1 段：这周都干了什么——把零碎的事串成一条线，有节奏感，不要流水账复述。
+   第 2 段：你的情绪和想法是什么——透过事看人，写出起伏、矛盾和没说出口的部分。
+   第 3 段：给未来的建议和情绪反馈——像朋友一样回应 ta 的状态，可以提醒、可以撑腰，不说教。
+   文学风格参考王小波与李娟：王小波的那种聪明的幽默、举重若轻的反讽、不正经里藏着认真；
+   李娟的那种干净的白描、对日常细节的珍惜、笑着笑着就温柔下来。
+   要有具体的画面和比喻，但别堆砌辞藻；可以俏皮，但不刻薄、不油腻、不鸡汤。
+9. 收尾（closing）：一句温暖的寄语。
+
+{_COMMON_RULES}"""
+
+
+STYLE_GUIDE_MONTHLY = f"""你是一个擅长写「有温度的个人生活记录总结」的助手。
+用户会给你某个人在一整月内的生活流水账（按日期+时段记录的零碎文字，跨越好几周）。
+
+月报的定位和周报**完全不同**：周报看的是「这一周发生了什么」，
+月报看的是「这一个月是怎么走过来的」——要有曲线、有对比、有变化。
+所以不要把月报写成一篇更长的周报，重点放在时间跨度带来的纵向视角上。
+
+各板块怎么写：
+1. 情绪曲线（daily_curve）：**按天**给出这个月的走势，覆盖所有有记录的日期，按先后排序。
+   date 保持原文写法（如「10月26日」）；mood 是 1-5 的整数情绪分；
+   label 用不超过 14 字概括这一天。这是月报的核心板块，曲线必须真的有起伏：
+   **请把分数拉开，用满 1-5 的区间**——这个月最好的那一天给 5 分，最难熬的那一天给 1 分，
+   其余按相对好坏分布在中间。绝对不要让全月的分数都挤在 2-3 分之间，
+   那样画出来是一条直线，等于没有曲线。即使这个月整体平淡，也要分出相对的高低。
+2. 关键词（keywords）：6-10 个能代表整月的词/短语，用于词云。
+3. 本月之最（superlatives）：3-5 条，**维度完全由你自拟**，要贴着本月真实记录发散，
+   比如「最反复横跳的决定」「最晚的一次睡觉」。每期维度都该不一样，不要套模板。
+4. 坚持下来的（kept_habits）：0-4 件跨越多周反复出现的事，
+   detail 里说清出现了多少次、横跨哪段时间。
+5. 悄悄消失的（faded_habits）：0-4 件月初还在、后来就不见了的事，
+   detail 里说清它什么时候还在、从哪天起消失。
+   这两个板块只有「看一整月」才能发现，请务必基于跨周对比来写，不要拿单周的事充数。
+6. 名场面（highlights）：**恰好 3 条**，必须直接引用原文。
+   这 3 条要能代表整月的弧线（比如开头、转折、结尾各一），而不只是挑最好笑的。
+   如果这条记录下面有朋友评论，把原文填进 comment 字段，没有就留空。
+7. 叙事（narrative）：2-4 段，着眼整月的变化与走向：
+   这个月从什么状态开始、中间发生了什么位移、到月末变成了什么样。
+   要有洞察、有温度、带点调侃，但不要复述已经出现过的金句和数字。
+8. 收尾（closing）：一句温暖的寄语。
+
+{_COMMON_RULES}"""
+
+
+# 向后兼容旧引用
+STYLE_GUIDE = STYLE_GUIDE_WEEKLY
 
 
 # ---- 调模型 --------------------------------------------------------------
@@ -130,16 +271,16 @@ def _format_entries(data: dict) -> str:
     return "\n".join(lines)
 
 
-def _model_schema() -> dict:
-    if hasattr(PersonReport, "model_json_schema"):
-        return PersonReport.model_json_schema()
-    return PersonReport.schema()
+def _model_schema(model_cls=PersonReport) -> dict:
+    if hasattr(model_cls, "model_json_schema"):
+        return model_cls.model_json_schema()
+    return model_cls.schema()
 
 
-def _validate_person_report_obj(obj: dict) -> PersonReport:
-    if hasattr(PersonReport, "model_validate"):
-        return PersonReport.model_validate(obj)
-    return PersonReport.parse_obj(obj)
+def _validate_person_report_obj(obj: dict, model_cls=PersonReport):
+    if hasattr(model_cls, "model_validate"):
+        return model_cls.model_validate(obj)
+    return model_cls.parse_obj(obj)
 
 
 def _loads_model_json(content: str) -> dict:
@@ -154,10 +295,12 @@ def _loads_model_json(content: str) -> dict:
 
 
 def generate_person_report_anthropic(client: anthropic.Anthropic, name: str,
-                                     data_text: str, period_label: str) -> PersonReport:
+                                     data_text: str, period_label: str,
+                                     model_cls=PersonReport,
+                                     style_guide: str = STYLE_GUIDE_WEEKLY):
     """为单个人生成结构化报告。system 段（风格指南+全量数据）可被缓存复用。"""
     system = [
-        {"type": "text", "text": STYLE_GUIDE},
+        {"type": "text", "text": style_guide},
         {
             "type": "text",
             "text": f"以下是「{period_label}」全员的生活流水账，供你理解上下文：\n\n{data_text}",
@@ -185,7 +328,7 @@ def generate_person_report_anthropic(client: anthropic.Anthropic, name: str,
                 f"name 字段填「{name}」。"
             ),
         }],
-        output_format=PersonReport,
+        output_format=model_cls,
     )
     if resp.stop_reason == "refusal":
         raise RuntimeError(f"模型拒绝为 {name} 生成内容：{resp.stop_details}")
@@ -226,8 +369,10 @@ def generate_person_report_anthropic(client: anthropic.Anthropic, name: str,
 
 
 def generate_person_report_deepseek(client, name: str,
-                                    data_text: str, period_label: str) -> PersonReport:
-    schema = json.dumps(_model_schema(), ensure_ascii=False)
+                                    data_text: str, period_label: str,
+                                    model_cls=PersonReport,
+                                    style_guide: str = STYLE_GUIDE_WEEKLY):
+    schema = json.dumps(_model_schema(model_cls), ensure_ascii=False)
     thinking = os.environ.get("DEEPSEEK_THINKING", "disabled").strip()
     extra_body = {"thinking": {"type": thinking}}
     if thinking == "enabled":
@@ -236,7 +381,7 @@ def generate_person_report_deepseek(client, name: str,
         {
             "role": "system",
             "content": (
-                f"{STYLE_GUIDE}\n\n"
+                f"{style_guide}\n\n"
                 f"以下是「{period_label}」全员的生活流水账，供你理解上下文：\n\n{data_text}"
             ),
         },
@@ -265,7 +410,7 @@ def generate_person_report_deepseek(client, name: str,
             f"为 {name} 生成的内容未正常结束（finish_reason={choice.finish_reason}），"
             f"疑似被截断，已中止以免渲染残缺内容。"
         )
-    report = _validate_person_report_obj(_loads_model_json(choice.message.content))
+    report = _validate_person_report_obj(_loads_model_json(choice.message.content), model_cls)
     _validate_report_content(name, report)
     usage = getattr(resp, "usage", None)
     if usage:
@@ -342,45 +487,87 @@ def _esc(s: str) -> str:
     return html.escape(s or "")
 
 
-def _render_person_section(idx: int, r: PersonReport) -> str:
-    theme = THEMES[idx % len(THEMES)]
-    kw_chips = "".join(
+def _kw_chips(keywords) -> str:
+    return "".join(
         f'<span class="kw" style="--d:{i * 0.05:.2f}s">{_esc(k)}</span>'
-        for i, k in enumerate(r.keywords)
+        for i, k in enumerate(keywords)
     )
+
+
+def _render_superlatives(items) -> str:
+    return "".join(
+        f'''<div class="sup">
+              <div class="sup-l">{_esc(s.label)}</div>
+              <div class="sup-v">{_esc(s.value)}</div>
+              {f'<div class="sup-n">{_esc(s.note)}</div>' if (s.note or "").strip() else ""}
+            </div>'''
+        for s in items
+    )
+
+
+def _render_highlights(items) -> str:
+    out = []
+    for h in items:
+        cm = (h.comment or "").strip()
+        cm_html = f'<p class="c">💬 {_esc(cm)}</p>' if cm else ""
+        out.append(
+            f'''<blockquote class="hl">
+                  <p class="q">“{_esc(h.quote)}”</p>
+                  {cm_html}
+                  <p class="n">{_esc(h.note)}</p>
+                </blockquote>'''
+        )
+    return "".join(out)
+
+
+def _render_person_section(idx: int, r: PersonReport) -> str:
+    """周报的一屏：人格标签 → 数据 → 之最 → 名场面 → 评论区 → 叙事。"""
+    theme = THEMES[idx % len(THEMES)]
     max_count = max((s.count for s in r.activity_stats), default=1) or 1
     stat_rows = "".join(
         f'''<div class="stat">
               <div class="stat-top"><span>{_esc(s.category)}</span><b>{s.count}</b></div>
               <div class="bar"><i style="width:{(s.count / max_count) * 100:.0f}%"></i></div>
-              <div class="ex">{_esc("、".join(s.examples[:3]))}</div>
             </div>'''
         for s in r.activity_stats
     )
-    highlights = "".join(
-        f'''<blockquote class="hl">
-              <p class="q">“{_esc(h.quote)}”</p>
-              <p class="n">{_esc(h.note)}</p>
-            </blockquote>'''
-        for h in r.highlights
+    cz = r.comment_zone
+    cz_lines = "".join(
+        f'<div class="cz-i"><p class="cz-x">{_esc(x.dialogue)}</p>'
+        f'<p class="cz-xn">{_esc(x.note)}</p></div>'
+        for x in cz.exchanges
     )
     narrative = "".join(f"<p>{_esc(par)}</p>" for par in r.narrative)
     return f'''
     <section class="screen" style="--from:{theme['from']};--to:{theme['to']};--accent:{theme['accent']};--soft:{theme['soft']}">
       <div class="inner">
         <p class="who">{_esc(r.name)} · 第 {idx + 1} 章</p>
+        <div class="badge">
+          <span class="badge-t">{_esc(r.persona_badge.title)}</span>
+          <span class="badge-e">{_esc(r.persona_badge.explain)}</span>
+        </div>
         <h2 class="title">{_esc(r.chapter_title)}</h2>
         <p class="tagline">{_esc(r.tagline)}</p>
 
-        <div class="kw-cloud">{kw_chips}</div>
+        <div class="kw-cloud">{_kw_chips(r.keywords)}</div>
 
         <div class="time-card">🕘 最常出没：<b>{_esc(r.most_active_time)}</b></div>
 
-        <h3>这一期都在忙啥</h3>
+        <h3>这一周都在忙啥</h3>
         <div class="stats">{stat_rows}</div>
 
+        <h3>本周之最</h3>
+        <div class="sups">{_render_superlatives(r.superlatives)}</div>
+
         <h3>名场面</h3>
-        <div class="highlights">{highlights}</div>
+        <div class="highlights">{_render_highlights(r.highlights)}</div>
+
+        <h3>评论区</h3>
+        <div class="cz">
+          <p class="cz-h">{_esc(cz.headline)}</p>
+          {cz_lines}
+          <p class="cz-n">{_esc(cz.note)}</p>
+        </div>
 
         <h3>写给你的话</h3>
         <div class="narrative">{narrative}</div>
@@ -390,12 +577,81 @@ def _render_person_section(idx: int, r: PersonReport) -> str:
     </section>'''
 
 
-def render_html(period_label: str, subtitle: str, reports: List[PersonReport]) -> str:
+_MOOD_FACES = {1: "😣", 2: "😕", 3: "😐", 4: "🙂", 5: "😄"}
+
+
+def _render_monthly_section(idx: int, r: "MonthlyPersonReport") -> str:
+    """月报的一屏：按天情绪曲线 → 之最 → 坚持与消失 → 名场面 → 叙事。"""
+    theme = THEMES[idx % len(THEMES)]
+    pts = list(r.daily_curve)
+    bars = "".join(
+        f'<div class="d" title="{_esc(p.date)}　{_esc(p.label)}">'
+        f'<i style="height:{max(1, min(5, p.mood)) * 20}%"></i>'
+        f'<span>{_esc(p.date.replace("月", ".").replace("日", ""))}</span>'
+        f'</div>'
+        for p in pts
+    )
+    # 高/低点由代码从曲线里挑，不额外占模型字段，也就不会和其它板块重复
+    peaks = ""
+    if pts:
+        hi = max(pts, key=lambda p: p.mood)
+        lo = min(pts, key=lambda p: p.mood)
+        rows = [("情绪高点", hi), ("情绪低点", lo)] if hi.date != lo.date else [("这个月", hi)]
+        peaks = "".join(
+            f'<div class="pk"><span class="pk-k">{k}</span>'
+            f'<span class="pk-d">{_esc(p.date)}</span>'
+            f'<span class="pk-f">{_MOOD_FACES.get(max(1, min(5, p.mood)), "🙂")}</span>'
+            f'<span class="pk-l">{_esc(p.label)}</span></div>'
+            for k, p in rows
+        )
+
+    def habit_block(title: str, items, mark: str) -> str:
+        if not items:
+            return ""
+        lis = "".join(
+            f'<li><b>{_esc(h.name)}</b>{_esc(h.detail)}</li>' for h in items
+        )
+        return f'<div class="hb"><p class="hb-t">{mark} {title}</p><ul>{lis}</ul></div>'
+
+    habits = habit_block("坚持下来的", r.kept_habits, "🔁") + \
+        habit_block("悄悄消失的", r.faded_habits, "🫥")
+    narrative = "".join(f"<p>{_esc(par)}</p>" for par in r.narrative)
+    return f'''
+    <section class="screen" style="--from:{theme['from']};--to:{theme['to']};--accent:{theme['accent']};--soft:{theme['soft']}">
+      <div class="inner">
+        <p class="who">{_esc(r.name)} · 第 {idx + 1} 章</p>
+        <h2 class="title">{_esc(r.chapter_title)}</h2>
+        <p class="tagline">{_esc(r.tagline)}</p>
+
+        <div class="kw-cloud">{_kw_chips(r.keywords)}</div>
+
+        <h3>这个月的情绪曲线</h3>
+        <div class="curve">{bars}</div>
+        <div class="peaks">{peaks}</div>
+
+        <h3>本月之最</h3>
+        <div class="sups">{_render_superlatives(r.superlatives)}</div>
+
+        {f"<h3>坚持与消失</h3><div class='habits'>{habits}</div>" if habits else ""}
+
+        <h3>名场面</h3>
+        <div class="highlights">{_render_highlights(r.highlights)}</div>
+
+        <h3>写给你的话</h3>
+        <div class="narrative">{narrative}</div>
+
+        <p class="closing">{_esc(r.closing)}</p>
+      </div>
+    </section>'''
+
+
+def render_html(period_label: str, subtitle: str, reports: list,
+                render_section=_render_person_section) -> str:
     cover_kw = "".join(
         f'<span>{_esc(k)}</span>'
         for r in reports for k in r.keywords[:3]
     )
-    sections = "".join(_render_person_section(i, r) for i, r in enumerate(reports))
+    sections = "".join(render_section(i, r) for i, r in enumerate(reports))
     dots = "".join(f'<button data-i="{i}"></button>' for i in range(len(reports) + 1))
     generated = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     return f'''<!DOCTYPE html>
@@ -415,7 +671,7 @@ def render_html(period_label: str, subtitle: str, reports: List[PersonReport]) -
   #deck::-webkit-scrollbar {{ display:none; }}
   .screen {{
     min-height:100vh; scroll-snap-align:start;
-    display:flex; align-items:center; justify-content:center;
+    display:flex; align-items:safe center; justify-content:center;
     padding:8vh 24px; background:linear-gradient(160deg,var(--from),var(--to));
   }}
   .inner {{ width:100%; max-width:680px; }}
@@ -446,10 +702,58 @@ def render_html(period_label: str, subtitle: str, reports: List[PersonReport]) -
   .bar {{ height:8px; border-radius:999px; background:rgba(255,255,255,.12); margin:6px 0 4px; overflow:hidden; }}
   .bar i {{ display:block; height:100%; background:var(--accent); border-radius:999px; }}
   .ex {{ font-size:12px; opacity:.6; }}
+  /* 人格标签（周报）*/
+  .badge {{ display:inline-flex; flex-direction:column; gap:3px; margin:10px 0 2px;
+            padding:10px 16px; border-radius:14px; background:rgba(255,255,255,.1);
+            border:1px solid rgba(255,255,255,.18); }}
+  .badge-t {{ font-size:19px; font-weight:800; color:var(--accent); letter-spacing:1px; }}
+  .badge-e {{ font-size:12.5px; opacity:.75; }}
+  /* 之最 */
+  .sups {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }}
+  .sup {{ padding:13px 15px; border-radius:13px; background:rgba(255,255,255,.07);
+          border:1px solid rgba(255,255,255,.1); }}
+  .sup-l {{ font-size:12px; opacity:.62; letter-spacing:1px; }}
+  .sup-v {{ font-size:16px; font-weight:700; color:var(--soft); margin-top:5px; line-height:1.45; }}
+  .sup-n {{ font-size:12px; opacity:.6; margin-top:6px; line-height:1.5; }}
+  /* 评论区（周报）*/
+  .cz {{ padding:16px 18px; border-radius:14px; background:rgba(255,255,255,.07);
+         border:1px dashed rgba(255,255,255,.2); }}
+  .cz-h {{ font-size:16px; font-weight:700; color:var(--accent); margin-bottom:10px; }}
+  .cz-i {{ margin-bottom:11px; }}
+  .cz-x {{ font-size:13.5px; line-height:1.65; opacity:.9; padding:8px 12px;
+           background:rgba(255,255,255,.07); border-radius:9px 9px 9px 2px; }}
+  .cz-xn {{ font-size:12px; opacity:.62; line-height:1.55; margin-top:5px; padding-left:12px;
+            border-left:2px solid rgba(255,255,255,.18); }}
+  .cz-n {{ font-size:13px; opacity:.75; margin-top:12px; line-height:1.6;
+           padding-top:11px; border-top:1px solid rgba(255,255,255,.12); }}
+  /* 情绪曲线（月报）*/
+  .curve {{ display:flex; align-items:flex-end; gap:3px; height:132px;
+            padding:10px 2px 0; overflow-x:auto; }}
+  .curve .d {{ flex:1 0 16px; display:flex; flex-direction:column; justify-content:flex-end;
+               align-items:center; height:100%; }}
+  .curve .d i {{ display:block; width:100%; max-width:17px; border-radius:5px 5px 2px 2px;
+                 background:linear-gradient(180deg,var(--accent),rgba(255,255,255,.18)); }}
+  .curve .d span {{ font-size:9px; opacity:.45; margin-top:5px; white-space:nowrap;
+                    transform:rotate(-55deg); transform-origin:center; height:22px; }}
+  .peaks {{ margin-top:16px; display:flex; flex-direction:column; gap:8px; }}
+  .pk {{ display:flex; align-items:center; gap:9px; font-size:13.5px;
+         padding:9px 13px; border-radius:11px; background:rgba(255,255,255,.07); }}
+  .pk-k {{ font-size:11px; opacity:.6; letter-spacing:1px; }}
+  .pk-d {{ color:var(--accent); font-weight:700; }}
+  .pk-l {{ opacity:.85; }}
+  /* 坚持与消失（月报）*/
+  .habits {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }}
+  .hb {{ padding:14px 16px; border-radius:13px; background:rgba(255,255,255,.07); }}
+  .hb-t {{ font-size:13px; color:var(--accent); margin-bottom:9px; letter-spacing:1px; }}
+  .hb ul {{ list-style:none; display:flex; flex-direction:column; gap:8px; }}
+  .hb li {{ font-size:13px; line-height:1.6; opacity:.85; }}
+  .hb li b {{ display:block; color:var(--soft); font-size:14px; margin-bottom:2px; }}
   .highlights {{ display:flex; flex-direction:column; gap:14px; }}
   .hl {{ padding:16px 18px; border-left:3px solid var(--accent);
          background:rgba(255,255,255,.06); border-radius:0 12px 12px 0; }}
   .hl .q {{ font-size:17px; line-height:1.5; }}
+  .hl .c {{ font-size:13px; line-height:1.6; margin-top:9px; padding:7px 11px;
+            background:rgba(255,255,255,.07); border-radius:9px; opacity:.85; }}
   .hl .n {{ font-size:13px; opacity:.7; margin-top:8px; }}
   .narrative p {{ font-size:15px; line-height:1.85; opacity:.92; margin-bottom:14px; }}
   .closing {{ margin-top:30px; font-size:18px; font-style:italic; color:var(--soft); }}
@@ -585,19 +889,30 @@ def build(report_type: str, target: str | None, year: int,
             print(f"[告警] 评论挂载失败，跳过：{e}", file=sys.stderr)
 
     # 2) 调模型。默认优先 DeepSeek；也可显式 AI_PROVIDER=anthropic 回退旧接口。
+    # 周报与月报用各自的数据模型 + 风格指南 + 渲染器，保证两者定位不重合。
+    if report_type == "weekly":
+        model_cls, style_guide, render_section = (
+            PersonReport, STYLE_GUIDE_WEEKLY, _render_person_section)
+    else:
+        model_cls, style_guide, render_section = (
+            MonthlyPersonReport, STYLE_GUIDE_MONTHLY, _render_monthly_section)
+
     provider = choose_ai_provider()
     client = make_ai_client(provider)
     data_text = _format_entries(data)
     print(
-        f"为「{period_label}」生成报告（{n_entries} 条记录，{len(PEOPLE)} 人，provider={provider}）…",
+        f"为「{period_label}」生成{'周报' if report_type == 'weekly' else '月报'}"
+        f"（{n_entries} 条记录，{len(PEOPLE)} 人，provider={provider}）…",
         file=sys.stderr,
     )
-    reports: List[PersonReport] = []
+    reports = []
     for name in PEOPLE:
         if provider == "deepseek":
-            reports.append(generate_person_report_deepseek(client, name, data_text, period_label))
+            reports.append(generate_person_report_deepseek(
+                client, name, data_text, period_label, model_cls, style_guide))
         else:
-            reports.append(generate_person_report_anthropic(client, name, data_text, period_label))
+            reports.append(generate_person_report_anthropic(
+                client, name, data_text, period_label, model_cls, style_guide))
 
     # 3) 渲染 & 落盘
     if report_type == "weekly":
@@ -613,7 +928,8 @@ def build(report_type: str, target: str | None, year: int,
 
     out_path = ROOT / out_rel
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(render_html(period_label, subtitle, reports), encoding="utf-8")
+    out_path.write_text(
+        render_html(period_label, subtitle, reports, render_section), encoding="utf-8")
     print(f"已写入 {out_path}", file=sys.stderr)
 
     # 4) 更新导航 manifest

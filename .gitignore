@@ -13,3 +13,5 @@ err_all.txt
 persona_run.log
 # 本地生成的性格画像（含个人数据，不入库）
 性格画像报告.html
+# 改版时生成的预览样张（含个人数据，不入库）
+samples/
