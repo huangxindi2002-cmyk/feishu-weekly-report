@@ -33,6 +33,14 @@
       "generated_at": "2026-11-06T17:00:47"
     },
     {
+      "type": "monthly",
+      "title": "2026-11 生活报告",
+      "period": "2026-11",
+      "path": "reports/monthly/2026-11.html",
+      "date": "2026-11-01",
+      "generated_at": "2026-12-01T16:59:19"
+    },
+    {
       "type": "weekly",
       "title": "10.26-10.30 生活报告",
       "period": "10.26-10.30",

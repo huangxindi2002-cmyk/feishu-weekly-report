@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2026-11 生活报告</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    color:#fff; background:#0b0b12; overflow:hidden;
+  }
+  #deck { height:100vh; overflow-y:scroll; scroll-snap-type:y mandatory; scroll-behavior:smooth; }
+  #deck::-webkit-scrollbar { display:none; }
+  .screen {
+    min-height:100vh; scroll-snap-align:start;
+    display:flex; align-items:safe center; justify-content:center;
+    padding:8vh 24px; background:linear-gradient(160deg,var(--from),var(--to));
+  }
+  .inner { width:100%; max-width:680px; }
+  /* 封面 */
+  .cover { --from:#0b0b12; --to:#241638; --accent:#ff8fb1; text-align:center; }
+  .cover .big { font-size:clamp(40px,11vw,84px); font-weight:800; line-height:1.05; letter-spacing:2px; }
+  .cover .sub { margin-top:18px; font-size:18px; opacity:.8; }
+  .cover .cloud { margin:36px auto 0; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:480px; }
+  .cover .cloud span { font-size:14px; padding:6px 12px; border:1px solid rgba(255,255,255,.25); border-radius:999px; opacity:.85; }
+  .cover .hint { margin-top:48px; font-size:13px; opacity:.55; animation:bob 1.6s infinite; }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+  /* 人物页 */
+  .who { font-size:14px; letter-spacing:3px; color:var(--soft); opacity:.85; }
+  .title { font-size:clamp(30px,7vw,52px); font-weight:800; margin:6px 0 10px; }
+  .tagline { font-size:17px; color:var(--soft); opacity:.9; margin-bottom:24px; }
+  h3 { font-size:15px; letter-spacing:2px; margin:30px 0 12px; color:var(--accent); }
+  .kw-cloud { display:flex; flex-wrap:wrap; gap:9px; }
+  .kw { font-size:14px; padding:6px 13px; border-radius:999px;
+         background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15);
+         animation:pop .5s var(--d) both; }
+  @keyframes pop { from{opacity:0; transform:scale(.8)} to{opacity:1; transform:scale(1)} }
+  .time-card { margin-top:22px; padding:14px 16px; border-radius:14px;
+                background:rgba(255,255,255,.07); font-size:15px; }
+  .time-card b { color:var(--accent); }
+  .stats { display:flex; flex-direction:column; gap:14px; }
+  .stat-top { display:flex; justify-content:space-between; font-size:15px; }
+  .stat-top b { color:var(--accent); }
+  .bar { height:8px; border-radius:999px; background:rgba(255,255,255,.12); margin:6px 0 4px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--accent); border-radius:999px; }
+  .ex { font-size:12px; opacity:.6; }
+  /* 人格标签（周报）*/
+  .badge { display:inline-flex; flex-direction:column; gap:3px; margin:10px 0 2px;
+            padding:10px 16px; border-radius:14px; background:rgba(255,255,255,.1);
+            border:1px solid rgba(255,255,255,.18); }
+  .badge-t { font-size:19px; font-weight:800; color:var(--accent); letter-spacing:1px; }
+  .badge-e { font-size:12.5px; opacity:.75; }
+  /* 之最 */
+  .sups { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+  .sup { padding:13px 15px; border-radius:13px; background:rgba(255,255,255,.07);
+          border:1px solid rgba(255,255,255,.1); }
+  .sup-l { font-size:12px; opacity:.62; letter-spacing:1px; }
+  .sup-v { font-size:16px; font-weight:700; color:var(--soft); margin-top:5px; line-height:1.45; }
+  .sup-n { font-size:12px; opacity:.6; margin-top:6px; line-height:1.5; }
+  /* 评论区（周报）*/
+  .cz { padding:16px 18px; border-radius:14px; background:rgba(255,255,255,.07);
+         border:1px dashed rgba(255,255,255,.2); }
+  .cz-h { font-size:16px; font-weight:700; color:var(--accent); margin-bottom:10px; }
+  .cz-i { margin-bottom:11px; }
+  .cz-x { font-size:13.5px; line-height:1.65; opacity:.9; padding:8px 12px;
+           background:rgba(255,255,255,.07); border-radius:9px 9px 9px 2px; }
+  .cz-xn { font-size:12px; opacity:.62; line-height:1.55; margin-top:5px; padding-left:12px;
+            border-left:2px solid rgba(255,255,255,.18); }
+  .cz-n { font-size:13px; opacity:.75; margin-top:12px; line-height:1.6;
+           padding-top:11px; border-top:1px solid rgba(255,255,255,.12); }
+  /* 情绪曲线（月报）*/
+  .curve { display:flex; align-items:flex-end; gap:3px; height:132px;
+            padding:10px 2px 0; overflow-x:auto; }
+  .curve .d { flex:1 0 16px; display:flex; flex-direction:column; justify-content:flex-end;
+               align-items:center; height:100%; }
+  .curve .d i { display:block; width:100%; max-width:17px; border-radius:5px 5px 2px 2px;
+                 background:linear-gradient(180deg,var(--accent),rgba(255,255,255,.18)); }
+  .curve .d span { font-size:9px; opacity:.45; margin-top:5px; white-space:nowrap;
+                    transform:rotate(-55deg); transform-origin:center; height:22px; }
+  .peaks { margin-top:16px; display:flex; flex-direction:column; gap:8px; }
+  .pk { display:flex; align-items:center; gap:9px; font-size:13.5px;
+         padding:9px 13px; border-radius:11px; background:rgba(255,255,255,.07); }
+  .pk-k { font-size:11px; opacity:.6; letter-spacing:1px; }
+  .pk-d { color:var(--accent); font-weight:700; }
+  .pk-l { opacity:.85; }
+  /* 坚持与消失（月报）*/
+  .habits { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
+  .hb { padding:14px 16px; border-radius:13px; background:rgba(255,255,255,.07); }
+  .hb-t { font-size:13px; color:var(--accent); margin-bottom:9px; letter-spacing:1px; }
+  .hb ul { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .hb li { font-size:13px; line-height:1.6; opacity:.85; }
+  .hb li b { display:block; color:var(--soft); font-size:14px; margin-bottom:2px; }
+  .highlights { display:flex; flex-direction:column; gap:14px; }
+  .hl { padding:16px 18px; border-left:3px solid var(--accent);
+         background:rgba(255,255,255,.06); border-radius:0 12px 12px 0; }
+  .hl .q { font-size:17px; line-height:1.5; }
+  .hl .c { font-size:13px; line-height:1.6; margin-top:9px; padding:7px 11px;
+            background:rgba(255,255,255,.07); border-radius:9px; opacity:.85; }
+  .hl .n { font-size:13px; opacity:.7; margin-top:8px; }
+  .narrative p { font-size:15px; line-height:1.85; opacity:.92; margin-bottom:14px; }
+  .closing { margin-top:30px; font-size:18px; font-style:italic; color:var(--soft); }
+  /* 进度点 */
+  #dots { position:fixed; right:14px; top:50%; transform:translateY(-50%);
+           display:flex; flex-direction:column; gap:10px; z-index:10; }
+  #dots button { width:8px; height:8px; border:0; border-radius:50%;
+                  background:rgba(255,255,255,.3); cursor:pointer; padding:0; }
+  #dots button.on { background:#fff; transform:scale(1.4); }
+</style>
+</head>
+<body>
+<div id="deck">
+  <section class="screen cover">
+    <div class="inner">
+      <div class="big">2026-11<br>生活报告</div>
+      <div class="sub">2026-11 · 5 周 · 共 198 条记录</div>
+      <div class="cloud"><span>转岗</span><span>摸鱼</span><span>羽毛球</span><span>入职SHEIN</span><span>广州出差</span><span>健身房爬坡</span></div>
+      <div class="hint">↓ 滑动 / 方向键查看每个人</div>
+    </div>
+  </section>
+  
+    <section class="screen" style="--from:#1a1033;--to:#3a1c5c;--accent:#ff8fb1;--soft:#ffd6e5">
+      <div class="inner">
+        <p class="who">黄欣迪 · 第 1 章</p>
+        <h2 class="title">风暴中的自救与摸鱼</h2>
+        <p class="tagline">工作动荡，但生活还得继续；曲线起伏，但总有小确幸支撑。</p>
+
+        <div class="kw-cloud"><span class="kw" style="--d:0.00s">转岗</span><span class="kw" style="--d:0.05s">摸鱼</span><span class="kw" style="--d:0.10s">羽毛球</span><span class="kw" style="--d:0.15s">健身卡</span><span class="kw" style="--d:0.20s">购物欲</span><span class="kw" style="--d:0.25s">巴西人</span><span class="kw" style="--d:0.30s">咖啡</span><span class="kw" style="--d:0.35s">做饭</span><span class="kw" style="--d:0.40s">深夜emo</span><span class="kw" style="--d:0.45s">自救</span></div>
+
+        <h3>这个月的情绪曲线</h3>
+        <div class="curve"><div class="d" title="11月2日　想逃离工作，但美食踩雷"><i style="height:60%"></i><span>11.2</span></div><div class="d" title="11月3日　公司要完蛋的恐慌蔓延"><i style="height:40%"></i><span>11.3</span></div><div class="d" title="11月4日　巴西人访谈拖到崩溃，想念台湾"><i style="height:40%"></i><span>11.4</span></div><div class="d" title="11月5日　被巴西人放鸽子，开会被抓包"><i style="height:40%"></i><span>11.5</span></div><div class="d" title="11月6日　周五无心工作，狂玩手机"><i style="height:60%"></i><span>11.6</span></div><div class="d" title="11月9日　老板建议转岗，被迫走出舒适区"><i style="height:20%"></i><span>11.9</span></div><div class="d" title="11月10日　迟到成习惯，深夜刷短剧"><i style="height:40%"></i><span>11.10</span></div><div class="d" title="11月11日　月经来临时放弃运动，改简历自救"><i style="height:40%"></i><span>11.11</span></div><div class="d" title="11月12日　老板要走，消防警报逃去吃饭"><i style="height:20%"></i><span>11.12</span></div><div class="d" title="11月13日　熬夜看旧照，情绪低落到谷底"><i style="height:40%"></i><span>11.13</span></div><div class="d" title="11月16日　不用和一姐聊，和小老板聊转岗"><i style="height:60%"></i><span>11.16</span></div><div class="d" title="11月17日　和荞面吃饭，勇敢下班做睫毛"><i style="height:60%"></i><span>11.17</span></div><div class="d" title="11月18日　奥森秋色治愈，但熬夜依旧"><i style="height:80%"></i><span>11.18</span></div><div class="d" title="11月19日　妈妈要来，紧急整理房间"><i style="height:60%"></i><span>11.19</span></div><div class="d" title="11月20日　转岗告知老板，深夜玩手机逃避"><i style="height:40%"></i><span>11.20</span></div><div class="d" title="11月23日　羽毛球重启，拖延同步转岗"><i style="height:60%"></i><span>11.23</span></div><div class="d" title="11月24日　做饭顾头不顾尾，终于和姐聊完"><i style="height:60%"></i><span>11.24</span></div><div class="d" title="11月25日　和姐妹吃饭，羡慕别人上班模式"><i style="height:80%"></i><span>11.25</span></div><div class="d" title="11月26日　突然一堆活，早退外套被收"><i style="height:60%"></i><span>11.26</span></div><div class="d" title="11月27日　打羽毛球爽到，周五心情回升"><i style="height:80%"></i><span>11.27</span></div><div class="d" title="11月30日　探店算塔罗，羽毛球一对二拉练"><i style="height:80%"></i><span>11.30</span></div><div class="d" title="12月1日　IP小卖部抢购，耳机失而复得"><i style="height:100%"></i><span>12.1</span></div></div>
+        <div class="peaks"><div class="pk"><span class="pk-k">情绪高点</span><span class="pk-d">12月1日</span><span class="pk-f">😄</span><span class="pk-l">IP小卖部抢购，耳机失而复得</span></div><div class="pk"><span class="pk-k">情绪低点</span><span class="pk-d">11月9日</span><span class="pk-f">😣</span><span class="pk-l">老板建议转岗，被迫走出舒适区</span></div></div>
+
+        <h3>本月之最</h3>
+        <div class="sups"><div class="sup">
+              <div class="sup-l">最反复横跳的决定</div>
+              <div class="sup-v">健身这件事——连续鸽教练、考虑停卡、又改打羽毛球、最后还约了普拉提。</div>
+              <div class="sup-n">毕竟有10件Lululemon呢。</div>
+            </div><div class="sup">
+              <div class="sup-l">最晚的一次睡觉</div>
+              <div class="sup-v">凌晨三点半，因为看知否太上头。</div>
+              <div class="sup-n">第二天起床像被卡车碾过。</div>
+            </div><div class="sup">
+              <div class="sup-l">最戏剧化的下班</div>
+              <div class="sup-v">外套被行政当失物招领收走，10点下班还多等了20分钟。</div>
+              <div class="sup-n">早退策略失败+1。</div>
+            </div><div class="sup">
+              <div class="sup-l">最意想不到的收获</div>
+              <div class="sup-v">耳机丢了急得不行，结果发现在化妆盒里，感谢AirPods的播放声音功能。</div>
+              <div class="sup-n">虚惊一场，但心情像坐过山车。</div>
+            </div><div class="sup">
+              <div class="sup-l">最哭笑不得的聚餐</div>
+              <div class="sup-v">IP小卖部倒闭，一万人排队抢购，自己还激情买了个包，被问是什么IP，答：快手IP。</div>
+              <div class="sup-n">公司要完，周边也抢手。</div>
+            </div></div>
+
+        <h3>坚持与消失</h3><div class='habits'><div class="hb"><p class="hb-t">🔁 坚持下来的</p><ul><li><b>灵魂社交</b>和同桌、乔乔、荞面、飞飞等多位朋友高频聊天、约饭，从月初到月末几乎每周都有聚，是混乱中的稳定支持。</li><li><b>羽毛球</b>从11月23日开始连续三周都打了，从生疏到一对二拉练，逐渐上头并约了普拉提。</li><li><b>记录身体</b>虽然健身断断续续，但一直关注生理期、熬夜、购物欲等身体和情绪信号，并在日记里反复提起。</li></ul></div><div class="hb"><p class="hb-t">🫥 悄悄消失的</p><ul><li><b>健身打卡</b>月初还努力去公司健身房或教练课，11月9日之后彻底放弃晨练，沦为“没去健身”的日常抱怨。</li><li><b>按时睡觉</b>11月初还在尝试9点多下班早睡，11月10日刷红果短剧到凌晨1点半，之后熬夜成为常态。</li><li><b>自己做饭</b>11月24日兴致勃勃回家花一小时做饭，随后因嫌麻烦、起不来、吃饭局等，逐渐不再坚持。</li><li><b>和老板同步进展</b>从11月9日就被建议转岗，却一直拖延和资深姐、老板沟通，直到11月24日才终于聊完，拖延了半个月。</li></ul></div></div>
+
+        <h3>名场面</h3>
+        <div class="highlights"><blockquote class="hl">
+                  <p class="q">“我艹我笑得好崩溃 我去看我同桌屏幕上展示着专业设计的图样，就恭维了他一句“你已经会用figma了qr老师”，结果我同桌瞪大了眼睛，我还以为他惊讶于我不会一个很基础的东西，没想到他跟我说“刚注册””</p>
+                  
+                  <p class="n">职场幽默瞬间，缓解了焦虑氛围。</p>
+                </blockquote><blockquote class="hl">
+                  <p class="q">“我老板给我安排的11时间是周五下班后。。。我还约人吃饭之。。。”</p>
+                  <p class="c">💬 刘嘉晨：今天在读什么 / 黄欣迪：依旧摆拍</p>
+                  <p class="n">老板的常规操作，让你这个月更想跑路了。</p>
+                </blockquote><blockquote class="hl">
+                  <p class="q">“晚上8:30突然让我写集团汇报材料！”</p>
+                  
+                  <p class="n">临下班被塞活，早退计划泡汤，月末加班大礼包。</p>
+                </blockquote></div>
+
+        <h3>写给你的话</h3>
+        <div class="narrative"><p>十一月的你被一股“公司要完”的预感笼罩着，月初还在为业务动荡心惊胆战，一边骂巴西人一边熬夜刷手机。转折发生在11月9日，老板建议你转岗，焦虑一下子从抽象变成具体。你开始认真考虑自救，一边改简历一边约人打听机会，但行动上却各种拖延，连和资深姐开口都要等一个又一个“下周”。</p><p>整个中旬你都处在“摆烂”和“自救”之间的反复横跳里。早上起不来，健身卡濒临废弃，饭也是想起来才做一口。但羽毛球意外成了新出口，从11月23日开始你连续三周都在打球，甚至约了普拉提，汗水多少冲淡了一点无力感。同时，和朋友们的密集社交成了你的情绪海绵，无论是同桌的图样梗，还是和乔乔、荞面的聊天，都让你在动荡里找到一些支点。</p><p>月末的画风逐渐从灰暗里透出一点亮色。你开始更坦然地面对转岗这件事，甚至能在IP小卖部抢购里笑出来。12月1日耳机失而复得、羽毛球打得酣畅淋漓，让你短暂地感受到了掌控感。虽然工作还是没定，但你看起来比月初多了一点“就这样吧，边走边看”的弹性。</p></div>
+
+        <p class="closing">这个月你经历了一场内心的暴风雨，好在没有一直淋雨。愿你能继续抓住那些小小的快乐，然后等天晴。</p>
+      </div>
+    </section>
+    <section class="screen" style="--from:#06141f;--to:#0f3a4d;--accent:#5fd0c5;--soft:#bff0ea">
+      <div class="inner">
+        <p class="who">刘嘉晨 · 第 2 章</p>
+        <h2 class="title">入职新世界，人在广州与南京之间</h2>
+        <p class="tagline">新工作的新鲜感与不适感交织，你在等适应期过去，也等自己真正上手。</p>
+
+        <div class="kw-cloud"><span class="kw" style="--d:0.00s">入职SHEIN</span><span class="kw" style="--d:0.05s">广州出差</span><span class="kw" style="--d:0.10s">健身房爬坡</span><span class="kw" style="--d:0.15s">知否上头</span><span class="kw" style="--d:0.20s">跨境供应链</span><span class="kw" style="--d:0.25s">带薪学习</span><span class="kw" style="--d:0.30s">商务局</span><span class="kw" style="--d:0.35s">恋爱深水区</span><span class="kw" style="--d:0.40s">洗心革面</span><span class="kw" style="--d:0.45s">秋裤安全感</span></div>
+
+        <h3>这个月的情绪曲线</h3>
+        <div class="curve"><div class="d" title="11月2日　入职前夜，焕新床单期待新开始"><i style="height:80%"></i><span>11.2</span></div><div class="d" title="11月3日　正式入职，环境一言难尽"><i style="height:60%"></i><span>11.3</span></div><div class="d" title="11月4日　带薪学习，抱怨摸鱼不便"><i style="height:60%"></i><span>11.4</span></div><div class="d" title="11月5日　培训犯困，周会听不懂"><i style="height:40%"></i><span>11.5</span></div><div class="d" title="11月9日　出差广州，聚餐轻松吃到鳄鱼肉"><i style="height:80%"></i><span>11.9</span></div><div class="d" title="11月10日　师兄引路，看知否到半夜"><i style="height:80%"></i><span>11.10</span></div><div class="d" title="11月11日　早起健身，老板1on1后心安定"><i style="height:80%"></i><span>11.11</span></div><div class="d" title="11月12日　商务局听八卦，三句不离工作"><i style="height:60%"></i><span>11.12</span></div><div class="d" title="11月13日　回南京，叹尽上班的气"><i style="height:60%"></i><span>11.13</span></div><div class="d" title="11月16日　再飞广州，体重悄悄上涨"><i style="height:60%"></i><span>11.16</span></div><div class="d" title="11月17日　早高峰打卡，做美甲不灵活"><i style="height:60%"></i><span>11.17</span></div><div class="d" title="11月18日　竞对调研，临时生活感袭来"><i style="height:60%"></i><span>11.18</span></div><div class="d" title="11月23日　看股票亏钱，心疼真金白银"><i style="height:40%"></i><span>11.23</span></div><div class="d" title="11月24日　天气好，自己做饭带饭"><i style="height:60%"></i><span>11.24</span></div><div class="d" title="11月25日　跨境直邮越看越心凉"><i style="height:40%"></i><span>11.25</span></div><div class="d" title="11月26日　深水区恋爱，zjx要来南京"><i style="height:60%"></i><span>11.26</span></div><div class="d" title="11月27日　晴日梧桐，无钱也快乐"><i style="height:80%"></i><span>11.27</span></div><div class="d" title="11月30日　妈妈来了，午休躺沙发好幸福"><i style="height:60%"></i><span>11.30</span></div><div class="d" title="12月1日　丢包惊魂，不想干想健身"><i style="height:40%"></i><span>12.1</span></div></div>
+        <div class="peaks"><div class="pk"><span class="pk-k">情绪高点</span><span class="pk-d">11月2日</span><span class="pk-f">🙂</span><span class="pk-l">入职前夜，焕新床单期待新开始</span></div><div class="pk"><span class="pk-k">情绪低点</span><span class="pk-d">11月5日</span><span class="pk-f">😕</span><span class="pk-l">培训犯困，周会听不懂</span></div></div>
+
+        <h3>本月之最</h3>
+        <div class="sups"><div class="sup">
+              <div class="sup-l">最洗心革面时刻</div>
+              <div class="sup-v">11月23日早上决定明天洗心革面重新做人。</div>
+              <div class="sup-n">然后第二天依然挣扎到八点半才起，不过还是去健身了。</div>
+            </div><div class="sup">
+              <div class="sup-l">最奢侈的一顿出差餐</div>
+              <div class="sup-v">生平第一次吃鳄鱼肉。</div>
+              <div class="sup-n">在广东真的什么都敢尝试。</div>
+            </div><div class="sup">
+              <div class="sup-l">最真实的职场初体验</div>
+              <div class="sup-v">11月3日hr说第一次见有候选人问入职流程这么细。</div>
+              <div class="sup-n">因为真的很久没好好上班了。</div>
+            </div><div class="sup">
+              <div class="sup-l">最漫长的通勤</div>
+              <div class="sup-v">11月18日从广州回上海，航班延误加高铁。</div>
+              <div class="sup-n">晚上十点多了还在路上。</div>
+            </div><div class="sup">
+              <div class="sup-l">最温暖的家庭时刻</div>
+              <div class="sup-v">11月30日中午吃到妈妈做的饭，清淡口味。</div>
+              <div class="sup-n">妈妈还打了黑豆黑芝麻豆浆。</div>
+            </div></div>
+
+        <h3>坚持与消失</h3><div class='habits'><div class="hb"><p class="hb-t">🔁 坚持下来的</p><ul><li><b>酒店健身房爬坡</b>在广州出差期间，多次中午或晚上回酒店健身房，甚至在南京也去附近健身房踩点，横跨11月第2周至第4周。</li><li><b>看《知否》</b>从11月10日看到凌晨三点半，到11月13日、16日还在反复看，贯穿整个月。</li><li><b>飞书摸鱼表格</b>11月18日提到每天进公司第一件事是打开飞书摸鱼表格，比工作软件看得都勤。</li><li><b>带薪学习</b>入职初期多次提到带薪学习、看资料，持续到11月26日还在学。</li></ul></div><div class="hb"><p class="hb-t">🫥 悄悄消失的</p><ul><li><b>入职前收拾房间</b>11月2日还在家归位物品、消毒床铺，入职后就不再出现。</li><li><b>早睡</b>11月4日说要早点睡，之后多次熬夜看知否、通勤，再也没有早睡记录。</li></ul></div></div>
+
+        <h3>名场面</h3>
+        <div class="highlights"><blockquote class="hl">
+                  <p class="q">“在问hr明天入职流程，他说第一次见有候选人问这么细的。真的已经很久没好好上班，担心自己不适应了”</p>
+                  
+                  <p class="n">入职前夜的不安都是真的。</p>
+                </blockquote><blockquote class="hl">
+                  <p class="q">“上周和老板1on1之后对接下来要做的事情有了大概方向，先开始干一些零碎的活了”</p>
+                  
+                  <p class="n">从一头雾水到“有些意思”只隔了一次1on1。</p>
+                </blockquote><blockquote class="hl">
+                  <p class="q">“这业务模式越看越心凉，跨境直邮完全就是电商里的夕阳模式”</p>
+                  <p class="c">💬 黄欣迪：意思就是专家访谈为主，但是专家又很容易扯淡。。。（我们也这样）</p>
+                  <p class="n">工作进入深水区，开始看到真实业务的另一面。</p>
+                </blockquote></div>
+
+        <h3>写给你的话</h3>
+        <div class="narrative"><p>这个月你从南京搬到广州又搬回南京，再从南京跑去上海找男朋友。新工作的陌生感让你把入职流程都问了个透彻。一开始你对 SHEIN 的印象是“女厕只有四个坑”“工位小到无法并列放电脑”，但很快你学会了在酒店健身房爬坡，用带薪学习打发时间，甚至还能翻出飞书摸鱼表格。</p><p>中旬的两次广州出差，你从“在广东总是不知不觉吃很撑”到“竞对研究巧妇难为无米之炊”，从“老板的膀胱真好”到“她选择南京可能也是因为离老板近一点”。你在适应一种比之前更精密也更细分的职场生活，开始感受到跨境电商的链路复杂和夕阳模式的压力。</p><p>临近月末，你在南京的晴朗秋日里看到满路金黄，又在妈妈的饭桌前感到午休的幸福。但与此同时，你发现自己陷入一种“临时生活”：不愿意和人交流，不愿意积极思考，只是在等。等适应期过去，等自己逐渐上手，也等那份微妙的恋爱进入更稳定的节奏。</p><p>整个月下来，你从入职前的忐忑、到发现业务有意思、再到面对夕阳模式的凉意，经历了一个完整的小型职业适应弧线。中间有过对投资亏损的真切感受，有过对“离开平台还能干吗”的能力焦虑，也有过在健身房挥汗和吃到家乡菜的治愈瞬间。</p></div>
+
+        <p class="closing">新环境的适应总是不易，但你已经在慢慢找到自己的节奏。愿下个月能少一些等待，多一些真正上手后的踏实。</p>
+      </div>
+    </section>
+</div>
+<div id="dots"><button data-i="0"></button><button data-i="1"></button><button data-i="2"></button></div>
+<script>
+  const deck = document.getElementById('deck');
+  const screens = [...document.querySelectorAll('.screen')];
+  const dots = [...document.querySelectorAll('#dots button')];
+  const io = new IntersectionObserver((es) => {
+    es.forEach(e => { if (e.isIntersecting) {
+      const i = screens.indexOf(e.target);
+      dots.forEach((d,j)=>d.classList.toggle('on', j===i));
+    } });
+  }, {threshold:0.6});
+  screens.forEach(s => io.observe(s));
+  dots.forEach(d => d.onclick = () => screens[+d.dataset.i].scrollIntoView());
+  let i = 0;
+  addEventListener('keydown', e => {
+    if (e.key==='ArrowDown'||e.key==='ArrowRight') i=Math.min(i+1,screens.length-1);
+    else if (e.key==='ArrowUp'||e.key==='ArrowLeft') i=Math.max(i-1,0);
+    else return;
+    screens[i].scrollIntoView();
+  });
+</script>
+<!-- generated 2026-12-01 16:59 -->
+</body>
+</html>
