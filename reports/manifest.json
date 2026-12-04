@@ -2,6 +2,14 @@
   "reports": [
     {
       "type": "weekly",
+      "title": "11.30-12.4 生活报告",
+      "period": "11.30-12.4",
+      "path": "reports/weekly/2026-11-30.html",
+      "date": "2026-11-30",
+      "generated_at": "2026-12-04T18:32:15"
+    },
+    {
+      "type": "weekly",
       "title": "11.23-11.27 生活报告",
       "period": "11.23-11.27",
       "path": "reports/weekly/2026-11-23.html",
