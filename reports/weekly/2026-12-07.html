@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>12.7-12.11 生活报告</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    color:#fff; background:#0b0b12; overflow:hidden;
+  }
+  #deck { height:100vh; overflow-y:scroll; scroll-snap-type:y mandatory; scroll-behavior:smooth; }
+  #deck::-webkit-scrollbar { display:none; }
+  .screen {
+    min-height:100vh; scroll-snap-align:start;
+    display:flex; align-items:safe center; justify-content:center;
+    padding:8vh 24px; background:linear-gradient(160deg,var(--from),var(--to));
+  }
+  .inner { width:100%; max-width:680px; }
+  /* 封面 */
+  .cover { --from:#0b0b12; --to:#241638; --accent:#ff8fb1; text-align:center; }
+  .cover .big { font-size:clamp(40px,11vw,84px); font-weight:800; line-height:1.05; letter-spacing:2px; }
+  .cover .sub { margin-top:18px; font-size:18px; opacity:.8; }
+  .cover .cloud { margin:36px auto 0; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:480px; }
+  .cover .cloud span { font-size:14px; padding:6px 12px; border:1px solid rgba(255,255,255,.25); border-radius:999px; opacity:.85; }
+  .cover .hint { margin-top:48px; font-size:13px; opacity:.55; animation:bob 1.6s infinite; }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+  /* 人物页 */
+  .who { font-size:14px; letter-spacing:3px; color:var(--soft); opacity:.85; }
+  .title { font-size:clamp(30px,7vw,52px); font-weight:800; margin:6px 0 10px; }
+  .tagline { font-size:17px; color:var(--soft); opacity:.9; margin-bottom:24px; }
+  h3 { font-size:15px; letter-spacing:2px; margin:30px 0 12px; color:var(--accent); }
+  .kw-cloud { display:flex; flex-wrap:wrap; gap:9px; }
+  .kw { font-size:14px; padding:6px 13px; border-radius:999px;
+         background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15);
+         animation:pop .5s var(--d) both; }
+  @keyframes pop { from{opacity:0; transform:scale(.8)} to{opacity:1; transform:scale(1)} }
+  .time-card { margin-top:22px; padding:14px 16px; border-radius:14px;
+                background:rgba(255,255,255,.07); font-size:15px; }
+  .time-card b { color:var(--accent); }
+  .stats { display:flex; flex-direction:column; gap:14px; }
+  .stat-top { display:flex; justify-content:space-between; font-size:15px; }
+  .stat-top b { color:var(--accent); }
+  .bar { height:8px; border-radius:999px; background:rgba(255,255,255,.12); margin:6px 0 4px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--accent); border-radius:999px; }
+  .ex { font-size:12px; opacity:.6; }
+  /* 人格标签（周报）*/
+  .badge { display:inline-flex; flex-direction:column; gap:3px; margin:10px 0 2px;
+            padding:10px 16px; border-radius:14px; background:rgba(255,255,255,.1);
+            border:1px solid rgba(255,255,255,.18); }
+  .badge-t { font-size:19px; font-weight:800; color:var(--accent); letter-spacing:1px; }
+  .badge-e { font-size:12.5px; opacity:.75; }
+  /* 之最 */
+  .sups { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+  .sup { padding:13px 15px; border-radius:13px; background:rgba(255,255,255,.07);
+          border:1px solid rgba(255,255,255,.1); }
+  .sup-l { font-size:12px; opacity:.62; letter-spacing:1px; }
+  .sup-v { font-size:16px; font-weight:700; color:var(--soft); margin-top:5px; line-height:1.45; }
+  .sup-n { font-size:12px; opacity:.6; margin-top:6px; line-height:1.5; }
+  /* 评论区（周报）*/
+  .cz { padding:16px 18px; border-radius:14px; background:rgba(255,255,255,.07);
+         border:1px dashed rgba(255,255,255,.2); }
+  .cz-h { font-size:16px; font-weight:700; color:var(--accent); margin-bottom:10px; }
+  .cz-i { margin-bottom:11px; }
+  .cz-x { font-size:13.5px; line-height:1.65; opacity:.9; padding:8px 12px;
+           background:rgba(255,255,255,.07); border-radius:9px 9px 9px 2px; }
+  .cz-xn { font-size:12px; opacity:.62; line-height:1.55; margin-top:5px; padding-left:12px;
+            border-left:2px solid rgba(255,255,255,.18); }
+  .cz-n { font-size:13px; opacity:.75; margin-top:12px; line-height:1.6;
+           padding-top:11px; border-top:1px solid rgba(255,255,255,.12); }
+  /* 情绪曲线（月报）*/
+  .curve { display:flex; align-items:flex-end; gap:3px; height:132px;
+            padding:10px 2px 0; overflow-x:auto; }
+  .curve .d { flex:1 0 16px; display:flex; flex-direction:column; justify-content:flex-end;
+               align-items:center; height:100%; }
+  .curve .d i { display:block; width:100%; max-width:17px; border-radius:5px 5px 2px 2px;
+                 background:linear-gradient(180deg,var(--accent),rgba(255,255,255,.18)); }
+  .curve .d span { font-size:9px; opacity:.45; margin-top:5px; white-space:nowrap;
+                    transform:rotate(-55deg); transform-origin:center; height:22px; }
+  .peaks { margin-top:16px; display:flex; flex-direction:column; gap:8px; }
+  .pk { display:flex; align-items:center; gap:9px; font-size:13.5px;
+         padding:9px 13px; border-radius:11px; background:rgba(255,255,255,.07); }
+  .pk-k { font-size:11px; opacity:.6; letter-spacing:1px; }
+  .pk-d { color:var(--accent); font-weight:700; }
+  .pk-l { opacity:.85; }
+  /* 坚持与消失（月报）*/
+  .habits { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
+  .hb { padding:14px 16px; border-radius:13px; background:rgba(255,255,255,.07); }
+  .hb-t { font-size:13px; color:var(--accent); margin-bottom:9px; letter-spacing:1px; }
+  .hb ul { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .hb li { font-size:13px; line-height:1.6; opacity:.85; }
+  .hb li b { display:block; color:var(--soft); font-size:14px; margin-bottom:2px; }
+  .highlights { display:flex; flex-direction:column; gap:14px; }
+  .hl { padding:16px 18px; border-left:3px solid var(--accent);
+         background:rgba(255,255,255,.06); border-radius:0 12px 12px 0; }
+  .hl .q { font-size:17px; line-height:1.5; }
+  .hl .c { font-size:13px; line-height:1.6; margin-top:9px; padding:7px 11px;
+            background:rgba(255,255,255,.07); border-radius:9px; opacity:.85; }
+  .hl .n { font-size:13px; opacity:.7; margin-top:8px; }
+  .narrative p { font-size:15px; line-height:1.85; opacity:.92; margin-bottom:14px; }
+  .closing { margin-top:30px; font-size:18px; font-style:italic; color:var(--soft); }
+  /* 进度点 */
+  #dots { position:fixed; right:14px; top:50%; transform:translateY(-50%);
+           display:flex; flex-direction:column; gap:10px; z-index:10; }
+  #dots button { width:8px; height:8px; border:0; border-radius:50%;
+                  background:rgba(255,255,255,.3); cursor:pointer; padding:0; }
+  #dots button.on { background:#fff; transform:scale(1.4); }
+</style>
+</head>
+<body>
+<div id="deck">
+  <section class="screen cover">
+    <div class="inner">
+      <div class="big">12.7-12.11<br>生活报告</div>
+      <div class="sub">12.7-12.11 · 共 45 条记录</div>
+      <div class="cloud"><span>草台班子</span><span>一姐</span><span>PRD</span><span>南京上班</span><span>食堂红薯</span><span>辣皮子牛肉恰巴塔</span></div>
+      <div class="hint">↓ 滑动 / 方向键查看每个人</div>
+    </div>
+  </section>
+  
+    <section class="screen" style="--from:#1a1033;--to:#3a1c5c;--accent:#ff8fb1;--soft:#ffd6e5">
+      <div class="inner">
+        <p class="who">黄欣迪 · 第 1 章</p>
+        <div class="badge">
+          <span class="badge-t">摸鱼哲学家·踩点特种兵</span>
+          <span class="badge-e">本周你一边在职场夹缝里摸鱼、赖床、看短剧，一边又能早晨六点冲颐和园、自嘲式硬扛毫无 landing 期的需求，在拖延与高能之间反复横跳。</span>
+        </div>
+        <h2 class="title">草台班子里的梦中情班</h2>
+        <p class="tagline">晚睡晚起，早上六点也能去颐和园。</p>
+
+        <div class="kw-cloud"><span class="kw" style="--d:0.00s">草台班子</span><span class="kw" style="--d:0.05s">一姐</span><span class="kw" style="--d:0.10s">PRD</span><span class="kw" style="--d:0.15s">赖床</span><span class="kw" style="--d:0.20s">颐和园</span><span class="kw" style="--d:0.25s">Switch</span><span class="kw" style="--d:0.30s">摸鱼</span><span class="kw" style="--d:0.35s">电商老板</span><span class="kw" style="--d:0.40s">红果</span><span class="kw" style="--d:0.45s">下班喝酒</span></div>
+
+        <div class="time-card">🕘 最常出没：<b>你的记录集中在上午10:00-13:00和晚上21:00-22:00，仿佛一天里只有两个时区：艰难开机与报复性夜游。</b></div>
+
+        <h3>这一周都在忙啥</h3>
+        <div class="stats"><div class="stat">
+              <div class="stat-top"><span>工作</span><b>12</b></div>
+              <div class="bar"><i style="width:100%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>休息</span><b>8</b></div>
+              <div class="bar"><i style="width:67%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>娱乐</span><b>7</b></div>
+              <div class="bar"><i style="width:58%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>社交</span><b>5</b></div>
+              <div class="bar"><i style="width:42%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>其他</span><b>5</b></div>
+              <div class="bar"><i style="width:42%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>吃饭</span><b>3</b></div>
+              <div class="bar"><i style="width:25%"></i></div>
+            </div></div>
+
+        <h3>本周之最</h3>
+        <div class="sups"><div class="sup">
+              <div class="sup-l">最心口不一的行动</div>
+              <div class="sup-v">嘴上说“根本毫无 landing 期”，却还是老实打开 doc 开始写 PRD。</div>
+              <div class="sup-n">草台班子荣誉员工，认证完成。</div>
+            </div><div class="sup">
+              <div class="sup-l">最快乐的逃逸时刻</div>
+              <div class="sup-v">周三下午和乔去元中心听讲座，把该对的需求晾了一下午。</div>
+              <div class="sup-n">摸鱼一时爽，一直摸鱼……别忘了交报告。</div>
+            </div><div class="sup">
+              <div class="sup-l">最一波三折的起床</div>
+              <div class="sup-v">周四赖床三次，梦里都在按闹钟，最后10:40才起。</div>
+              <div class="sup-n">在梦里已经上班打卡，所以现实请假，合理。</div>
+            </div><div class="sup">
+              <div class="sup-l">最不像打工人的清晨</div>
+              <div class="sup-v">周日6点多起床去颐和园，10点多滚回公司上班。</div>
+              <div class="sup-n">高精力特种兵与工位瞌睡虫，竟是同一个人。</div>
+            </div></div>
+
+        <h3>名场面</h3>
+        <div class="highlights"><blockquote class="hl">
+                  <p class="q">“洗头的时候快睡着了 洗头的姐还有一搭没一搭和我聊天，聊到每个月啥时候发工资，我脑子晕晕乎乎说了个23周，然后又找补说是23号那周。实则我应该是在说梦话吧！”</p>
+                  <p class="c">💬 刘嘉晨：哈哈哈哈哈哈哈</p>
+                  <p class="n">在头疗店都能聊出 KPI 幻觉，你的大脑连梦话都带着班味儿。</p>
+                </blockquote><blockquote class="hl">
+                  <p class="q">“昨天在会上枯坐”</p>
+                  
+                  <p class="n">五个字，道尽大型组织的无效会议美学。</p>
+                </blockquote><blockquote class="hl">
+                  <p class="q">“我操要跟一姐开会 好紧张。。。跟她的嫡系哥打招呼，他都不理人的，笑死”</p>
+                  
+                  <p class="n">论职场最惊悚时刻：一姐的会，再配上冷脸嫡系哥当背景板。</p>
+                </blockquote></div>
+
+        <h3>评论区</h3>
+        <div class="cz">
+          <p class="cz-h">你在记录，我在笑你</p>
+          <div class="cz-i"><p class="cz-x">黄欣迪：在工位上坐着坐着就把我的眼睛闭上了 / 刘嘉晨：哈哈哈哈哈哈哈</p><p class="cz-xn">她大概隔着屏幕也想象出你「坐化」的场面，笑声里全是理解。</p></div><div class="cz-i"><p class="cz-x">刘嘉晨：为什么要卸睫毛 / 黄欣迪：睫毛乱了</p><p class="cz-xn">一问一答，像两个每天都在互相汇报鸡毛蒜皮的人，居然也能对上频道。</p></div>
+          <p class="cz-n">你们这周的相处像互相递糖：你吐槽工作，她负责「哈哈哈哈」，你解释睫毛乱了，她认真发问。虽然一个在北京一个在南京，却把鸡毛蒜皮过成了连载。</p>
+        </div>
+
+        <h3>写给你的话</h3>
+        <div class="narrative"><p>这周你像一台被上了发条但总想脱轨的小火车：周日起个大早去颐和园，感受完皇家园林的冷风，又滚回工位继续开会；周一中午为头疗充卡五百，晚上被拉到九点的会，回家路上差点在工位原地睡着；周二终于交了拖了十天的调研报告，却换来一姐一句「都是常识」；周三硬着头皮现场学 PRD，转头下午就去元中心听讲座摸鱼到黄昏；周四干脆赖床到十一点，不去公司，中途还去吃了顿空荡荡的麦当劳。你在「这个班真干不了一点」和「随便吧先活过今天」之间反复横跳，居然也把一周撑了下来。</p><p>你的情绪像北京的冬天一样干燥又有点刺：一边对工作内容祛魅，觉得「海外就是草台班子」，一边又因为一姐的评价而烦躁；一边和创业的朋友聊天感到「年轻十岁」，一边在深夜开完电商会后只想骂街；一边兴致勃勃计划去故宫拍格格，一边转头又为理不清的数据口径发愁。你在社交中总能抓到一些让人发笑的观察——比如一姐和嫡系哥的情侣鞋、电商老板朴实地现场起文档——这些吐槽成了你对抗无聊的武器。但在那些没写出来的间隙里，或许也藏着一点对不确定的焦虑：该不该相信正在做的事、该往哪儿使劲。</p><p>给你一个不成熟的小建议：继续把「摸鱼」当成一种战略缓冲，但别让拖延把小麻烦养成大怪兽——比如那个 PRD，写个丑爆的初稿给电商老板看，总好过下次开会前再临时起 doc。至于那些让你紧张的会、不理人的嫡系哥、说「都是常识」的一姐，你就当他们是职场这款游戏里的 NPC，有些血厚话少，有些话多没用，别太往心里去。如果哪天真的不想干了，至少你已经攒下不少「草台班子」的一手素材。</p></div>
+
+        <p class="closing">愿你在工位与颐和园之间，永远有一张随时可以躺下的午休床，和一个敢说梦话的自己。</p>
+      </div>
+    </section>
+    <section class="screen" style="--from:#06141f;--to:#0f3a4d;--accent:#5fd0c5;--soft:#bff0ea">
+      <div class="inner">
+        <p class="who">刘嘉晨 · 第 2 章</p>
+        <div class="badge">
+          <span class="badge-t">孤岛上的自炊诗人</span>
+          <span class="badge-e">从你在南京的孤岛式上班、一个月来最晚到岗、以及对吃饭和午休小床的执着里长出来的。</span>
+        </div>
+        <h2 class="title">南京孤岛生存实录：吃、睡、德州</h2>
+        <p class="tagline">在摸鱼和搬砖之间反复横跳，但至少吃得很饱。</p>
+
+        <div class="kw-cloud"><span class="kw" style="--d:0.00s">南京上班</span><span class="kw" style="--d:0.05s">食堂红薯</span><span class="kw" style="--d:0.10s">辣皮子牛肉恰巴塔</span><span class="kw" style="--d:0.15s">羊肉煲</span><span class="kw" style="--d:0.20s">飞书被屏蔽</span><span class="kw" style="--d:0.25s">孤岛</span><span class="kw" style="--d:0.30s">午休小床</span><span class="kw" style="--d:0.35s">团建喝酒</span><span class="kw" style="--d:0.40s">德州输40口</span><span class="kw" style="--d:0.45s">KTV摇骰子</span><span class="kw" style="--d:0.50s">健康烫捞</span><span class="kw" style="--d:0.55s">牛排酥豆腐</span></div>
+
+        <div class="time-card">🕘 最常出没：<b>10:00-13:00。你习惯在上午集中汇报吃喝、通勤与睡眠状态，中午是能量补给和社交的黄金时段，下午以后要么闷头干活，要么在酒局和 KTV 里切换人格。</b></div>
+
+        <h3>这一周都在忙啥</h3>
+        <div class="stats"><div class="stat">
+              <div class="stat-top"><span>吃饭</span><b>7</b></div>
+              <div class="bar"><i style="width:100%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>工作</span><b>6</b></div>
+              <div class="bar"><i style="width:86%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>社交</span><b>4</b></div>
+              <div class="bar"><i style="width:57%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>休息</span><b>3</b></div>
+              <div class="bar"><i style="width:43%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>娱乐</span><b>2</b></div>
+              <div class="bar"><i style="width:29%"></i></div>
+            </div></div>
+
+        <h3>本周之最</h3>
+        <div class="sups"><div class="sup">
+              <div class="sup-l">最拧巴的团建</div>
+              <div class="sup-v">和同事吃饭时想自己看剧，却在 KTV 里爽摇骰子。</div>
+              <div class="sup-n">你的社交开关是薛定谔的。</div>
+            </div><div class="sup">
+              <div class="sup-l">最意难平的一口</div>
+              <div class="sup-v">食堂自选菜终于有红薯了，但吃完并没有润肠通便。</div>
+              <div class="sup-n">身体自有它的倔强。</div>
+            </div><div class="sup">
+              <div class="sup-l">最奢侈的午休投资</div>
+              <div class="sup-v">斥巨资购入午休小床，当天就“躺着小憩半小时神清气爽”。</div>
+              <div class="sup-n">建议申报年度最佳员工福利。</div>
+            </div><div class="sup">
+              <div class="sup-l">最诚实的德州战绩</div>
+              <div class="sup-v">没头没脑地跟，上来就输了40口酒。</div>
+              <div class="sup-n">你赢了参与感。</div>
+            </div><div class="sup">
+              <div class="sup-l">最想删掉的电梯瞬间</div>
+              <div class="sup-v">电梯里默默骂了一句抽烟的男的“傻逼”。</div>
+              <div class="sup-n">当代职场人美德：只在心里输出。</div>
+            </div></div>
+
+        <h3>名场面</h3>
+        <div class="highlights"><blockquote class="hl">
+                  <p class="q">“今天是来南京上班后到的最晚的一次”</p>
+                  <p class="c">💬 黄欣迪：然后10点多马不停蹄滚回来上班</p>
+                  <p class="n">你俩一个比一个像在演《早八人的消亡史》。</p>
+                </blockquote><blockquote class="hl">
+                  <p class="q">“我真是为了黄欣迪付出牺牲了太多，我的男朋友和我的另一个好朋友轮番轰炸我”</p>
+                  
+                  <p class="n">替闺蜜挡刀，爱情的苦和友情的累全让你一个人扛了。</p>
+                </blockquote><blockquote class="hl">
+                  <p class="q">“来KTV了，爽摇骰子”</p>
+                  <p class="c">💬 黄欣迪：我有点想下班了，我明天要去故宫拍格格</p>
+                  <p class="n">你在 KTV 当气氛组，她在工位想当还珠格格，你们都有光明的未来。</p>
+                </blockquote></div>
+
+        <h3>评论区</h3>
+        <div class="cz">
+          <p class="cz-h">互相补刀，隔空心疼</p>
+          <div class="cz-i"><p class="cz-x">刘嘉晨：今天是来南京上班后到的最晚的一次 / 黄欣迪：然后10点多马不停蹄滚回来上班</p><p class="cz-xn">两个“迟到人”在评论里形成病友互助会。</p></div><div class="cz-i"><p class="cz-x">刘嘉晨：我真是为了黄欣迪付出牺牲了太多，我的男朋友和我的另一个好朋友轮番轰炸我 / 黄欣迪：</p><p class="cz-xn">你替她分担了爱恨情仇，她回你一个空白的沉默，这就是死党的默契。</p></div><div class="cz-i"><p class="cz-x">刘嘉晨：来KTV了，爽摇骰子 / 黄欣迪：我有点想下班了，我明天要去故宫拍格格</p><p class="cz-xn">两个人完全在不同频道，却奇妙地拼成了同一个“打工人想逃”的夜晚。</p></div>
+          <p class="cz-n">这周你们一个在南京孤岛求生，一个在北京满城乱窜，评论区就成了彼此的树洞：你吐槽，她接梗；她发疯，你看着。不远不近，刚好能碰一杯。</p>
+        </div>
+
+        <h3>写给你的话</h3>
+        <div class="narrative"><p>这一周你像南京城里一颗孤独的齿轮：骑车六分钟喘到不行，电梯排队排到怀疑人生，飞书说屏蔽就屏蔽，工作电脑说卡死就卡死。可你也硬是在缝隙里给自己铺了张午休小床，在食堂阿姨终于端出红薯的那天多夹了一筷子，在同事的羊肉煲局上吃到了“这周最饱的一顿”。你嘴上说想一个人看剧，腿却跟着师兄去喝啤酒；你在德州牌桌上输掉四十口酒，转头又在 KTV 把骰子摇出了节奏。生活就是这样，一边骂骂咧咧，一边热热闹闹。</p><p>你心里藏着很多没说出口的纠结：跨行做竞对觉得感动自己，和新同事聊天觉得这里好像也没那么年轻，一桌人吃饭时想逃，深夜赶方案时又被工作追着跑。你骂电梯里抽烟的男人傻逼，其实也是骂这一天里所有不顺眼的事。可你还是买了午休床，还是认真研究拼姆，还是在团建时吃到了好吃的牛肉。你像一只知道往窝里叼软草的动物，嘴上抱怨，行动诚实——你在尽量对自己好一点。</p><p>接下来的一周，建议你继续把“对自己好”这门课修满学分：中午小床一铺，谁叫都不理；晚上牛肉一煎，谁卷谁先输。工作上的草台班子感，不是你的错；那种“我到底有没有增益”的自我怀疑，先放一放。你已经在不确定里给自己搭好了脚手架，那就慢慢爬。世界不缺一个全能的打工人，但你需要一个能睡好午觉、吃好烫捞、在 KTV 里把骰子摇得开心的人。那个人就是你。</p></div>
+
+        <p class="closing">这周辛苦了，愿下周的红薯畅通，小床舒适，德州不输酒。</p>
+      </div>
+    </section>
+</div>
+<div id="dots"><button data-i="0"></button><button data-i="1"></button><button data-i="2"></button></div>
+<script>
+  const deck = document.getElementById('deck');
+  const screens = [...document.querySelectorAll('.screen')];
+  const dots = [...document.querySelectorAll('#dots button')];
+  const io = new IntersectionObserver((es) => {
+    es.forEach(e => { if (e.isIntersecting) {
+      const i = screens.indexOf(e.target);
+      dots.forEach((d,j)=>d.classList.toggle('on', j===i));
+    } });
+  }, {threshold:0.6});
+  screens.forEach(s => io.observe(s));
+  dots.forEach(d => d.onclick = () => screens[+d.dataset.i].scrollIntoView());
+  let i = 0;
+  addEventListener('keydown', e => {
+    if (e.key==='ArrowDown'||e.key==='ArrowRight') i=Math.min(i+1,screens.length-1);
+    else if (e.key==='ArrowUp'||e.key==='ArrowLeft') i=Math.max(i-1,0);
+    else return;
+    screens[i].scrollIntoView();
+  });
+</script>
+<!-- generated 2026-12-12 02:58 -->
+</body>
+</html>
