@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>12.14-12.18 生活报告</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    color:#fff; background:#0b0b12; overflow:hidden;
+  }
+  #deck { height:100vh; overflow-y:scroll; scroll-snap-type:y mandatory; scroll-behavior:smooth; }
+  #deck::-webkit-scrollbar { display:none; }
+  .screen {
+    min-height:100vh; scroll-snap-align:start;
+    display:flex; align-items:safe center; justify-content:center;
+    padding:8vh 24px; background:linear-gradient(160deg,var(--from),var(--to));
+  }
+  .inner { width:100%; max-width:680px; }
+  /* 封面 */
+  .cover { --from:#0b0b12; --to:#241638; --accent:#ff8fb1; text-align:center; }
+  .cover .big { font-size:clamp(40px,11vw,84px); font-weight:800; line-height:1.05; letter-spacing:2px; }
+  .cover .sub { margin-top:18px; font-size:18px; opacity:.8; }
+  .cover .cloud { margin:36px auto 0; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; max-width:480px; }
+  .cover .cloud span { font-size:14px; padding:6px 12px; border:1px solid rgba(255,255,255,.25); border-radius:999px; opacity:.85; }
+  .cover .hint { margin-top:48px; font-size:13px; opacity:.55; animation:bob 1.6s infinite; }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+  /* 人物页 */
+  .who { font-size:14px; letter-spacing:3px; color:var(--soft); opacity:.85; }
+  .title { font-size:clamp(30px,7vw,52px); font-weight:800; margin:6px 0 10px; }
+  .tagline { font-size:17px; color:var(--soft); opacity:.9; margin-bottom:24px; }
+  h3 { font-size:15px; letter-spacing:2px; margin:30px 0 12px; color:var(--accent); }
+  .kw-cloud { display:flex; flex-wrap:wrap; gap:9px; }
+  .kw { font-size:14px; padding:6px 13px; border-radius:999px;
+         background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15);
+         animation:pop .5s var(--d) both; }
+  @keyframes pop { from{opacity:0; transform:scale(.8)} to{opacity:1; transform:scale(1)} }
+  .time-card { margin-top:22px; padding:14px 16px; border-radius:14px;
+                background:rgba(255,255,255,.07); font-size:15px; }
+  .time-card b { color:var(--accent); }
+  .stats { display:flex; flex-direction:column; gap:14px; }
+  .stat-top { display:flex; justify-content:space-between; font-size:15px; }
+  .stat-top b { color:var(--accent); }
+  .bar { height:8px; border-radius:999px; background:rgba(255,255,255,.12); margin:6px 0 4px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--accent); border-radius:999px; }
+  .ex { font-size:12px; opacity:.6; }
+  /* 人格标签（周报）*/
+  .badge { display:inline-flex; flex-direction:column; gap:3px; margin:10px 0 2px;
+            padding:10px 16px; border-radius:14px; background:rgba(255,255,255,.1);
+            border:1px solid rgba(255,255,255,.18); }
+  .badge-t { font-size:19px; font-weight:800; color:var(--accent); letter-spacing:1px; }
+  .badge-e { font-size:12.5px; opacity:.75; }
+  /* 之最 */
+  .sups { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+  .sup { padding:13px 15px; border-radius:13px; background:rgba(255,255,255,.07);
+          border:1px solid rgba(255,255,255,.1); }
+  .sup-l { font-size:12px; opacity:.62; letter-spacing:1px; }
+  .sup-v { font-size:16px; font-weight:700; color:var(--soft); margin-top:5px; line-height:1.45; }
+  .sup-n { font-size:12px; opacity:.6; margin-top:6px; line-height:1.5; }
+  /* 评论区（周报）*/
+  .cz { padding:16px 18px; border-radius:14px; background:rgba(255,255,255,.07);
+         border:1px dashed rgba(255,255,255,.2); }
+  .cz-h { font-size:16px; font-weight:700; color:var(--accent); margin-bottom:10px; }
+  .cz-i { margin-bottom:11px; }
+  .cz-x { font-size:13.5px; line-height:1.65; opacity:.9; padding:8px 12px;
+           background:rgba(255,255,255,.07); border-radius:9px 9px 9px 2px; }
+  .cz-xn { font-size:12px; opacity:.62; line-height:1.55; margin-top:5px; padding-left:12px;
+            border-left:2px solid rgba(255,255,255,.18); }
+  .cz-n { font-size:13px; opacity:.75; margin-top:12px; line-height:1.6;
+           padding-top:11px; border-top:1px solid rgba(255,255,255,.12); }
+  /* 情绪曲线（月报）*/
+  .curve { display:flex; align-items:flex-end; gap:3px; height:132px;
+            padding:10px 2px 0; overflow-x:auto; }
+  .curve .d { flex:1 0 16px; display:flex; flex-direction:column; justify-content:flex-end;
+               align-items:center; height:100%; }
+  .curve .d i { display:block; width:100%; max-width:17px; border-radius:5px 5px 2px 2px;
+                 background:linear-gradient(180deg,var(--accent),rgba(255,255,255,.18)); }
+  .curve .d span { font-size:9px; opacity:.45; margin-top:5px; white-space:nowrap;
+                    transform:rotate(-55deg); transform-origin:center; height:22px; }
+  .peaks { margin-top:16px; display:flex; flex-direction:column; gap:8px; }
+  .pk { display:flex; align-items:center; gap:9px; font-size:13.5px;
+         padding:9px 13px; border-radius:11px; background:rgba(255,255,255,.07); }
+  .pk-k { font-size:11px; opacity:.6; letter-spacing:1px; }
+  .pk-d { color:var(--accent); font-weight:700; }
+  .pk-l { opacity:.85; }
+  /* 坚持与消失（月报）*/
+  .habits { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
+  .hb { padding:14px 16px; border-radius:13px; background:rgba(255,255,255,.07); }
+  .hb-t { font-size:13px; color:var(--accent); margin-bottom:9px; letter-spacing:1px; }
+  .hb ul { list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .hb li { font-size:13px; line-height:1.6; opacity:.85; }
+  .hb li b { display:block; color:var(--soft); font-size:14px; margin-bottom:2px; }
+  .highlights { display:flex; flex-direction:column; gap:14px; }
+  .hl { padding:16px 18px; border-left:3px solid var(--accent);
+         background:rgba(255,255,255,.06); border-radius:0 12px 12px 0; }
+  .hl .q { font-size:17px; line-height:1.5; }
+  .hl .c { font-size:13px; line-height:1.6; margin-top:9px; padding:7px 11px;
+            background:rgba(255,255,255,.07); border-radius:9px; opacity:.85; }
+  .hl .n { font-size:13px; opacity:.7; margin-top:8px; }
+  .narrative p { font-size:15px; line-height:1.85; opacity:.92; margin-bottom:14px; }
+  .closing { margin-top:30px; font-size:18px; font-style:italic; color:var(--soft); }
+  /* 进度点 */
+  #dots { position:fixed; right:14px; top:50%; transform:translateY(-50%);
+           display:flex; flex-direction:column; gap:10px; z-index:10; }
+  #dots button { width:8px; height:8px; border:0; border-radius:50%;
+                  background:rgba(255,255,255,.3); cursor:pointer; padding:0; }
+  #dots button.on { background:#fff; transform:scale(1.4); }
+</style>
+</head>
+<body>
+<div id="deck">
+  <section class="screen cover">
+    <div class="inner">
+      <div class="big">12.14-12.18<br>生活报告</div>
+      <div class="sub">12.14-12.18 · 共 45 条记录</div>
+      <div class="cloud"><span>猪瘾</span><span>迟到</span><span>睡到中午</span><span>下雪</span><span>痛经</span><span>专家访谈</span></div>
+      <div class="hint">↓ 滑动 / 方向键查看每个人</div>
+    </div>
+  </section>
+  
+    <section class="screen" style="--from:#1a1033;--to:#3a1c5c;--accent:#ff8fb1;--soft:#ffd6e5">
+      <div class="inner">
+        <p class="who">黄欣迪 · 第 1 章</p>
+        <div class="badge">
+          <span class="badge-t">猪瘾大小姐</span>
+          <span class="badge-e">从你一边说着自己是猪一边又点烤翅、双皮奶和66块钱满记甜品的记录里长出来的，带着一种对自己爱恨交织的坦荡。</span>
+        </div>
+        <h2 class="title">犯猪瘾的一周</h2>
+        <p class="tagline">睡到日上三竿，吃到夜深人静，骂着老板和嫡系哥，日子照样过得很嚣张。</p>
+
+        <div class="kw-cloud"><span class="kw" style="--d:0.00s">猪瘾</span><span class="kw" style="--d:0.05s">迟到</span><span class="kw" style="--d:0.10s">睡到中午</span><span class="kw" style="--d:0.15s">上海杭州</span><span class="kw" style="--d:0.20s">羽毛球</span><span class="kw" style="--d:0.25s">AI干活</span><span class="kw" style="--d:0.30s">组织架构调整</span><span class="kw" style="--d:0.35s">满记甜品</span><span class="kw" style="--d:0.40s">工位</span><span class="kw" style="--d:0.45s">深夜访谈</span></div>
+
+        <div class="time-card">🕘 最常出没：<b>晚上 19:00-22:00。你总是在别人准备收工的时候，才开始密集地记录自己吃宵夜、不想干活、跟朋友聊八卦，以及用 AI 焦虑地摸鱼。</b></div>
+
+        <h3>这一周都在忙啥</h3>
+        <div class="stats"><div class="stat">
+              <div class="stat-top"><span>社交</span><b>12</b></div>
+              <div class="bar"><i style="width:100%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>吃饭</span><b>10</b></div>
+              <div class="bar"><i style="width:83%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>工作</span><b>10</b></div>
+              <div class="bar"><i style="width:83%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>娱乐</span><b>5</b></div>
+              <div class="bar"><i style="width:42%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>休息</span><b>5</b></div>
+              <div class="bar"><i style="width:42%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>其他</span><b>3</b></div>
+              <div class="bar"><i style="width:25%"></i></div>
+            </div></div>
+
+        <h3>本周之最</h3>
+        <div class="sups"><div class="sup">
+              <div class="sup-l">最爱自己的瞬间</div>
+              <div class="sup-v">一边说自己犯猪瘾，一边点了66块钱满记甜品。</div>
+              <div class="sup-n">对自己好一点，甜一点，符合你只关心自己的结论。</div>
+            </div><div class="sup">
+              <div class="sup-l">最嚣张的出场</div>
+              <div class="sup-v">11:30 才来上班，还自己记一笔「我好嚣张。。。」</div>
+              <div class="sup-n">9:20 的闹钟能睡到 10:59，闹钟可能也怕你。</div>
+            </div><div class="sup">
+              <div class="sup-l">最痛的领悟</div>
+              <div class="sup-v">「我的年纪已经到了上蹲厕久了膝盖费劲的程度了。」</div>
+              <div class="sup-n">这句话应该裱起来挂在工位上。</div>
+            </div><div class="sup">
+              <div class="sup-l">最要命的开会对象</div>
+              <div class="sup-v">目中无人的嫡系哥，和又臭又长的产品会。</div>
+              <div class="sup-n">你的讨厌都很具体，且反复出现。</div>
+            </div><div class="sup">
+              <div class="sup-l">最不想面对的事</div>
+              <div class="sup-v">下周转电商，舍不得现在的工位。</div>
+              <div class="sup-n">嘴上说舍不得工位，其实舍不得的是那种都混熟了的舒适感。</div>
+            </div></div>
+
+        <h3>名场面</h3>
+        <div class="highlights"><blockquote class="hl">
+                  <p class="q">“周末在上海和杭州，爽啊，每次回上海都会产生还是要在上海工作的想法。见了刘嘉晨和她对象，还见了好多朋友，太爽了，根本不想回来上班。”</p>
+                  
+                  <p class="n">字里行间都是对杭州的嫌弃，但你还是回来把班上了，还连上好几天。</p>
+                </blockquote><blockquote class="hl">
+                  <p class="q">“中午去打羽毛球把脚磨破惨了！悲痛地给自己上药，谁来感受一下整个皮破掉然后自己往上面涂碘伏的酸爽感。”</p>
+                  
+                  <p class="n">关键词：惨、悲痛、酸爽。你却写得很起劲，这就是你。</p>
+                </blockquote><blockquote class="hl">
+                  <p class="q">“我发现用AI干活belike我其实很急但是AI数没跑出来我也只能在这里焦虑地摸鱼。”</p>
+                  <p class="c">💬 刘嘉晨：哈哈哈哈哈哈哈哈哈哈哈哈哈</p>
+                  <p class="n">这个画面值得画下来，这周至少有一半的工作时间你是这个状态。</p>
+                </blockquote></div>
+
+        <h3>评论区</h3>
+        <div class="cz">
+          <p class="cz-h">互怼又互夸的老友频道</p>
+          <div class="cz-i"><p class="cz-x">黄欣迪：昨天0点我给自己煮了一大碗泡面加蛋加菠菜，确实好吃 / 刘嘉晨：加蛋加菠菜，蛋白质和纤维都有了，你好会吃！ / 黄欣迪：没错啊 最会吃之人</p><p class="cz-xn">你们能把一顿泡面夸成营养餐，这种睁眼说瞎话的默契真好。</p></div><div class="cz-i"><p class="cz-x">刘嘉晨：在十二点十分这个时点下去拿外卖，上来就十二点半了。btw我司的这些衣服还挺好看的 / 黄欣迪：依旧摆拍</p><p class="cz-xn">你一开口就打断她的职场时尚梦，真实又好笑。</p></div><div class="cz-i"><p class="cz-x">黄欣迪：11:30才来上班我好嚣张。。。 / 刘嘉晨：你咋睡的比我还晚 / 黄欣迪：根本睡不着，于是放纵自己</p><p class="cz-xn">你俩比着看谁更放纵，像两个一起逃课还互相打掩护的学生。</p></div>
+          <p class="cz-n">这周你们不是商业互吹，而是互相点赞对方那些不健康的宵夜和迟到，一边说心疼一边觉得对方活该。</p>
+        </div>
+
+        <h3>写给你的话</h3>
+        <div class="narrative"><p>你这周从上海杭州的快乐里醒来，沉沉睡到十点多，然后回到北京开始迟到的生活。嘴上一口一个不想上班，但手上还是老老实实写策略、访巴西用户、跟产品和嫡系哥开会。羽毛球馆也去了，脚磨破皮也忍了，还给琪琪写了学姐分享，帮朋友整了实习分享。你像一只懒洋洋但底盘很稳的猫，嫌弃着世界，又很负责地把自己该干的活干了。</p><p>这几天你的情绪里混着一种「上海后遗症」：人回来了，魂还落在朋友和那碗加蛋加菠菜的泡面里。于是白天疯狂迟到，深夜疯狂点外卖，用满记甜品和双皮奶弥补回不去的周末。工作上也憋着一股不爽，产品会又臭又长，嫡系哥目中无人，老板思路没逻辑，AI 还在慢慢跑数。可你吐槽归吐槽，身体却很诚实：手上的活一点没落下，连搬到电商的最后一刻都舍不得现在的工位。你其实不是不想上进，只是不想上得不舒服。</p><p>下周就正式搬工位了，与其舍不得那个坐熟了的角落，不如当成一次换新鞋的机会，磨脚了就涂碘伏，疼完还能打球。少信一点「我只关心我自己」这种结论，你连朋友的宣传文案都熬夜帮忙写；但多吃点好的，继续睡到自然醒，只要老板不追杀，你就按自己的节奏嚣张地活着。</p></div>
+
+        <p class="closing">愿你像爱满记甜品一样爱自己，像骂嫡系哥一样勇敢，像打羽毛球一样痛快。</p>
+      </div>
+    </section>
+    <section class="screen" style="--from:#06141f;--to:#0f3a4d;--accent:#5fd0c5;--soft:#bff0ea">
+      <div class="inner">
+        <p class="who">刘嘉晨 · 第 2 章</p>
+        <div class="badge">
+          <span class="badge-t">自嘲式生活哲学家</span>
+          <span class="badge-e">从边自嘲“干什么都会被替代”边怒吃肯德基、边痛经边走二十分钟找牛肉的记录里，长出了这个称号。</span>
+        </div>
+        <h2 class="title">在雪天与例假之间挣扎</h2>
+        <p class="tagline">一边焦虑，一边把日子过得热腾腾。</p>
+
+        <div class="kw-cloud"><span class="kw" style="--d:0.00s">下雪</span><span class="kw" style="--d:0.05s">痛经</span><span class="kw" style="--d:0.10s">专家访谈</span><span class="kw" style="--d:0.15s">肯德基</span><span class="kw" style="--d:0.20s">豆浆机</span><span class="kw" style="--d:0.25s">羽绒服</span><span class="kw" style="--d:0.30s">竞对分析</span><span class="kw" style="--d:0.35s">想吃牛肉</span><span class="kw" style="--d:0.40s">发明摸鱼表格</span><span class="kw" style="--d:0.45s">核心竞争优势</span></div>
+
+        <div class="time-card">🕘 最常出没：<b>21:00-22:00。这个时段你既在吐槽“还没下班”，又在等小赵吃饭，还忙着写摸鱼表格，深夜是你情绪和食欲同时清醒的档口。</b></div>
+
+        <h3>这一周都在忙啥</h3>
+        <div class="stats"><div class="stat">
+              <div class="stat-top"><span>工作</span><b>13</b></div>
+              <div class="bar"><i style="width:100%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>吃饭</span><b>8</b></div>
+              <div class="bar"><i style="width:62%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>休息</span><b>6</b></div>
+              <div class="bar"><i style="width:46%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>其他</span><b>5</b></div>
+              <div class="bar"><i style="width:38%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>社交</span><b>4</b></div>
+              <div class="bar"><i style="width:31%"></i></div>
+            </div><div class="stat">
+              <div class="stat-top"><span>娱乐</span><b>1</b></div>
+              <div class="bar"><i style="width:8%"></i></div>
+            </div></div>
+
+        <h3>本周之最</h3>
+        <div class="sups"><div class="sup">
+              <div class="sup-l">最痛的清醒</div>
+              <div class="sup-v">“在工位上像一条痛苦扭曲的蛆”</div>
+              
+            </div><div class="sup">
+              <div class="sup-l">最执着的食欲</div>
+              <div class="sup-v">痛经痛得走二十分钟去吃牛肉</div>
+              
+            </div><div class="sup">
+              <div class="sup-l">最失败的洗衣事故</div>
+              <div class="sup-v">羽绒服毛领子被洗衣机洗坏</div>
+              
+            </div><div class="sup">
+              <div class="sup-l">最突然的暴击</div>
+              <div class="sup-v">专家狮子大开口，要价比访谈一小时还高</div>
+              
+            </div><div class="sup">
+              <div class="sup-l">最美的一棵树</div>
+              <div class="sup-v">“非常美丽的一棵被雪覆盖的树”</div>
+              
+            </div></div>
+
+        <h3>名场面</h3>
+        <div class="highlights"><blockquote class="hl">
+                  <p class="q">“我操受不了了来例假第一天疼的我好想死，在工位上像一条痛苦扭曲的蛆”</p>
+                  <p class="c">💬 黄欣迪：对乙酰氨基酚</p>
+                  <p class="n">被痛经折磨成这样还能写出如此精准的比喻，你真是被工作耽误的段子手。</p>
+                </blockquote><blockquote class="hl">
+                  <p class="q">“被黄欣迪种草于是决定买两条大腿袜来穿穿”</p>
+                  
+                  <p class="n">从豆浆机到大腿袜，你俩的种草闭环永远让人猝不及防。</p>
+                </blockquote><blockquote class="hl">
+                  <p class="q">“我每天就在“我的核心竞争优势是啥啊”和“干什么都会被替代”中挣扎撕扯”</p>
+                  
+                  <p class="n">能把这句哲学难题挂在嘴边的人，往往还没放弃自己。</p>
+                </blockquote></div>
+
+        <h3>评论区</h3>
+        <div class="cz">
+          <p class="cz-h">互相心疼，但都带着点不正经</p>
+          <div class="cz-i"><p class="cz-x">黄欣迪：世上还是坏人多 / 刘嘉晨：我还是太善良地轻信了</p><p class="cz-xn">被专家坑了之后，你们俩一唱一和，把郁闷写成了人间观察。</p></div>
+          <p class="cz-n">这一周你们俩的评论区像两个互相递热水的病友：你疼经她劝药，你被坑她补刀，但每句玩笑背后都有人在接着。</p>
+        </div>
+
+        <h3>写给你的话</h3>
+        <div class="narrative"><p>这一周你被雪和例会交替包围：从豆浆机每天早上“日一声”的轰鸣开始，到深夜坐班写摸鱼表格收尾。你见缝插针地做专家访谈、写竞对文档、对老板的需求，还抽空心疼了自己洗坏的毛领子和缩水的羊毛帽。日子像南京的雪，看着安静，踩上去全是湿冷的印子。</p><p>你其实很焦虑。你担心被裁，怀疑自己没产出就没立身之本；你一边说专家态度好，一边被狮子大开口气笑；你痛经得想死，还硬走了二十分钟找牛肉吃。这些拧巴里有一种不肯躺平的生命力：难受的时候，你还在问“自动化究竟能做什么”，还在等小赵下班去吃饭。</p><p>不用急着证明自己不可替代。你现在做的事，像在雾霾天里等斜阳照亮屏幕：光总会来，但等光的时候记得把羽绒服裹紧。痛经那天你懂得给自己买牛肉，下次心慌的时候就也给自己买点好吃的。你写下的每一条摸鱼表格，都是你真实地在过这一周的证据。</p></div>
+
+        <p class="closing">愿下一周的雪都落到你的窗外，而不是你的工位上。</p>
+      </div>
+    </section>
+</div>
+<div id="dots"><button data-i="0"></button><button data-i="1"></button><button data-i="2"></button></div>
+<script>
+  const deck = document.getElementById('deck');
+  const screens = [...document.querySelectorAll('.screen')];
+  const dots = [...document.querySelectorAll('#dots button')];
+  const io = new IntersectionObserver((es) => {
+    es.forEach(e => { if (e.isIntersecting) {
+      const i = screens.indexOf(e.target);
+      dots.forEach((d,j)=>d.classList.toggle('on', j===i));
+    } });
+  }, {threshold:0.6});
+  screens.forEach(s => io.observe(s));
+  dots.forEach(d => d.onclick = () => screens[+d.dataset.i].scrollIntoView());
+  let i = 0;
+  addEventListener('keydown', e => {
+    if (e.key==='ArrowDown'||e.key==='ArrowRight') i=Math.min(i+1,screens.length-1);
+    else if (e.key==='ArrowUp'||e.key==='ArrowLeft') i=Math.max(i-1,0);
+    else return;
+    screens[i].scrollIntoView();
+  });
+</script>
+<!-- generated 2026-12-18 16:00 -->
+</body>
+</html>
